@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-24T12:00:00Z",
+  "languages": [
+    { "name": "Java", "color": "#f97316" },
+    { "name": "Spring Boot", "color": "#10b981" },
+    { "name": "React", "color": "#06b6d4" },
+    { "name": "TypeScript", "color": "#8b5cf6" },
+    { "name": "GCP", "color": "#14b8a6" },
+    { "name": "AEM", "color": "#ec4899" },
+    { "name": "SQL", "color": "#eab308" },
+    { "name": "Shell", "color": "#22c55e" },
+    { "name": "Python", "color": "#f59e0b" },
+    { "name": "Git", "color": "#f43f5e" },
+    { "name": "Docker", "color": "#0ea5e9" }
+  ],
+  "categories": [
+    "Command",
+    "Code Snippet",
+    "Quick Note",
+    "Tip / Suggestion",
+    "Troubleshooting / Gotcha",
+    "Config"
+  ],
+  "notes": [
+    {
+      "id": "seed-java-sb-run",
+      "title": "Maven Wrapper Clean Compile & Run",
+      "language": "Spring Boot",
+      "category": "Command",
+      "tags": ["maven", "mvnw", "java", "startup"],
+      "description": "Use the project wrapper so everyone runs the exact Maven version. Activate a local profile when needed.",
+      "content": "```bash\n./mvnw clean compile\n```\n\n```bash\n./mvnw spring-boot:run -Dspring-boot.run.profiles=local\n```\n\n```bash\n./mvnw clean package -DskipTests\n```",
+      "pinned": true,
+      "updatedAt": "2026-12-24T12:00:00Z"
+    },
+    {
+      "id": "seed-sb-swagger-yaml",
+      "title": "Actuator & Swagger UI YAML Config",
+      "language": "Spring Boot",
+      "category": "Config",
+      "tags": ["yaml", "actuator", "openapi", "swagger"],
+      "description": "Exposes health/info endpoints safely and configures Swagger UI with springdoc-openapi.",
+      "content": "```yaml\nmanagement:\n  endpoints:\n    web:\n      exposure:\n        include: health,info,metrics\n  endpoint:\n    health:\n      show-details: when-authorized\n\nspringdoc:\n  swagger-ui:\n    path: /swagger-ui.html\n    operations-sorter: method\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-24T11:30:00Z"
+    },
+    {
+      "id": "seed-java-record-dto",
+      "title": "Record DTO + Validation in Spring REST",
+      "language": "Java",
+      "category": "Code Snippet",
+      "tags": ["records", "dto", "rest", "validation"],
+      "description": "Prefer immutable Java records for API request/response payloads to keep controllers concise.",
+      "content": "```java\npublic record GreetingRequest(\n    @NotBlank String name,\n    String locale\n) {}\n\n@RestController\n@RequestMapping(\"/api/greetings\")\npublic class GreetingController {\n  @PostMapping\n  public ResponseEntity<GreetingResponse> create(\n      @Valid @RequestBody GreetingRequest request) {\n    return ResponseEntity.status(HttpStatus.CREATED)\n        .body(new GreetingResponse(\"Hello, \" + request.name()));\n  }\n}\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-24T10:45:00Z"
+    },
+    {
+      "id": "seed-react-abort-fetch",
+      "title": "useEffect Fetch with AbortController",
+      "language": "React",
+      "category": "Code Snippet",
+      "tags": ["hooks", "fetch", "cleanup", "race-condition"],
+      "description": "Prevents stale state updates and memory leaks when inputs change quickly or a component unmounts.",
+      "content": "```tsx\nuseEffect(() => {\n  const controller = new AbortController();\n  async function load() {\n    try {\n      const res = await fetch(`/api/items?q=${encodeURIComponent(query)}`, {\n        signal: controller.signal,\n      });\n      if (!res.ok) throw new Error(`HTTP ${res.status}`);\n      setItems(await res.json());\n    } catch (err) {\n      if ((err as Error).name !== \"AbortError\") setError(\"Load failed\");\n    }\n  }\n  load();\n  return () => controller.abort();\n}, [query]);\n```",
+      "pinned": true,
+      "updatedAt": "2026-12-23T19:15:00Z"
+    },
+    {
+      "id": "seed-ts-utility-types",
+      "title": "Handy TypeScript Utility Types",
+      "language": "TypeScript",
+      "category": "Quick Note",
+      "tags": ["types", "generics", "patterns"],
+      "description": "Quick refresher on everyday mapped types instead of duplicating interfaces.",
+      "content": "```ts\ntype CreatePayload<T> = Omit<T, \"id\" | \"createdAt\">;\ntype PatchPayload<T> = Partial<Pick<T, \"title\" | \"tags\" | \"content\">>;\ntype ById<T> = Record<string, T>;\n\nfunction isNonNull<T>(value: T | null | undefined): value is T {\n  return value != null;\n}\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-23T17:10:00Z"
+    },
+    {
+      "id": "seed-git-consolidate",
+      "title": "Undo Last Commit or Squash Safely",
+      "language": "Git",
+      "category": "Command",
+      "tags": ["rebase", "reset", "commits", "history"],
+      "description": "Keep commit history clean by grouping related fixes. Use soft reset to keep working changes staged.",
+      "content": "```bash\n# Undo last commit, keep changes staged\ngit reset --soft HEAD~1\n```\n\n```bash\n# Stage and amend without opening editor\ngit add -A && git commit --amend --no-edit\n```\n\n```bash\n# Compact graph log\ngit log --oneline --graph --decorate -n 15\n```",
+      "pinned": true,
+      "updatedAt": "2026-12-23T15:00:00Z"
+    },
+    {
+      "id": "seed-shell-port-kill",
+      "title": "Find & Kill Process on Port 8080",
+      "language": "Shell",
+      "category": "Troubleshooting / Gotcha",
+      "tags": ["port", "8080", "lsof", "macos", "linux"],
+      "description": "Fixes \"Port 8080 was already in use\" errors cleanly without restarting your terminal.",
+      "content": "```bash\n# Inspect what holds port 8080\nlsof -i :8080\n```\n\n```bash\n# Terminate gracefully, then force if stuck\nkill $(lsof -t -i:8080)\nkill -9 $(lsof -t -i:8080)\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-23T14:20:00Z"
+    },
+    {
+      "id": "seed-shell-curl-jq",
+      "title": "Debug REST APIs with curl + jq",
+      "language": "Shell",
+      "category": "Command",
+      "tags": ["curl", "jq", "api", "http"],
+      "description": "Checks HTTP status code and pretty-prints JSON response bodies in one command.",
+      "content": "```bash\ncurl -sS -w \"\\nHTTP %{http_code}\\n\" http://localhost:8080/actuator/health | jq .\n```\n\n```bash\ncurl -sS -X POST http://localhost:8080/api/items \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"sample\",\"active\":true}' | jq .\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-22T20:10:00Z"
+    },
+    {
+      "id": "seed-sql-pg-upsert",
+      "title": "PostgreSQL Upsert & Latest Row per Group",
+      "language": "SQL",
+      "category": "Code Snippet",
+      "tags": ["postgres", "upsert", "window-function", "cte"],
+      "description": "Idempotent insert/update pattern plus fast per-group deduplication using ROW_NUMBER().",
+      "content": "```sql\nINSERT INTO inventory (sku, qty, updated_at)\nVALUES ('SKU-101', 25, NOW())\nON CONFLICT (sku)\nDO UPDATE SET\n  qty = EXCLUDED.qty,\n  updated_at = NOW();\n\nSELECT * FROM (\n  SELECT *,\n    ROW_NUMBER() OVER (PARTITION BY sku ORDER BY updated_at DESC) AS rn\n  FROM inventory_events\n) t\nWHERE t.rn = 1;\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-22T18:05:00Z"
+    },
+    {
+      "id": "seed-gcp-cloud-run",
+      "title": "Cloud Run Deploy & Quick Log Tail",
+      "language": "GCP",
+      "category": "Command",
+      "tags": ["cloud-run", "gcloud", "deploy", "logs"],
+      "description": "Switch active project cleanly before deploying from source and inspecting recent revision logs.",
+      "content": "```bash\ngcloud config set project YOUR_PROJECT_ID\ngcloud config set run/region us-central1\n```\n\n```bash\ngcloud run deploy my-service \\\n  --source . \\\n  --allow-unauthenticated\n```\n\n```bash\ngcloud run services logs read my-service --limit=50\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-22T12:00:00Z"
+    },
+    {
+      "id": "seed-docker-cleanup",
+      "title": "Inspect & Prune Stale Docker Artifacts",
+      "language": "Docker",
+      "category": "Tip / Suggestion",
+      "tags": ["docker", "cleanup", "disk-space"],
+      "description": "Reclaims disk space safely by removing stopped containers and dangling layers without touching named volumes.",
+      "content": "```bash\ndocker system df\n```\n\n```bash\ndocker container prune -f && docker image prune -f\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-21T16:40:00Z"
+    },
+    {
+      "id": "seed-aem-eds-block",
+      "title": "AEM EDS Block Decoration Pattern",
+      "language": "AEM",
+      "category": "Code Snippet",
+      "tags": ["eds", "javascript", "blocks"],
+      "description": "Minimal ES module export structure for an Edge Delivery Services custom block.",
+      "content": "```js\nexport default function decorate(block) {\n  const rows = [...block.children];\n  rows.forEach((row) => {\n    row.classList.add(\"item-row\");\n  });\n}\n```",
+      "pinned": false,
+      "updatedAt": "2026-12-21T09:15:00Z"
+    }
+  ]
+}
