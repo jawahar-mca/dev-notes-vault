@@ -31,6 +31,13 @@ jobs:
         with:
           node-version: 20
 
+      - name: Remove invalid pnpm-workspace.yaml if present
+        run: |
+          if [ -f pnpm-workspace.yaml ] && ! grep -q '^packages:' pnpm-workspace.yaml; then
+            echo "Removing empty or invalid pnpm-workspace.yaml"
+            rm pnpm-workspace.yaml
+          fi
+
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
 
