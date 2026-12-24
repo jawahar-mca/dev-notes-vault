@@ -1,159 +1,933 @@
 {
-  "version": 1,
-  "exportedAt": "2026-12-24T12:00:00Z",
-  "languages": [
-    { "name": "Java", "color": "#f97316" },
-    { "name": "Spring Boot", "color": "#10b981" },
-    { "name": "React", "color": "#06b6d4" },
-    { "name": "TypeScript", "color": "#8b5cf6" },
-    { "name": "GCP", "color": "#14b8a6" },
-    { "name": "AEM", "color": "#ec4899" },
-    { "name": "SQL", "color": "#eab308" },
-    { "name": "Shell", "color": "#22c55e" },
-    { "name": "Python", "color": "#f59e0b" },
-    { "name": "Git", "color": "#f43f5e" },
-    { "name": "Docker", "color": "#0ea5e9" }
-  ],
-  "categories": [
-    "Command",
-    "Code Snippet",
-    "Quick Note",
-    "Tip / Suggestion",
-    "Troubleshooting / Gotcha",
-    "Config"
-  ],
-  "notes": [
-    {
-      "id": "seed-java-sb-run",
-      "title": "Maven Wrapper Clean Compile & Run",
-      "language": "Spring Boot",
-      "category": "Command",
-      "tags": ["maven", "mvnw", "java", "startup"],
-      "description": "Use the project wrapper so everyone runs the exact Maven version. Activate a local profile when needed.",
-      "content": "```bash\n./mvnw clean compile\n```\n\n```bash\n./mvnw spring-boot:run -Dspring-boot.run.profiles=local\n```\n\n```bash\n./mvnw clean package -DskipTests\n```",
-      "pinned": true,
-      "updatedAt": "2026-12-24T12:00:00Z"
-    },
-    {
-      "id": "seed-sb-swagger-yaml",
-      "title": "Actuator & Swagger UI YAML Config",
-      "language": "Spring Boot",
-      "category": "Config",
-      "tags": ["yaml", "actuator", "openapi", "swagger"],
-      "description": "Exposes health/info endpoints safely and configures Swagger UI with springdoc-openapi.",
-      "content": "```yaml\nmanagement:\n  endpoints:\n    web:\n      exposure:\n        include: health,info,metrics\n  endpoint:\n    health:\n      show-details: when-authorized\n\nspringdoc:\n  swagger-ui:\n    path: /swagger-ui.html\n    operations-sorter: method\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-24T11:30:00Z"
-    },
-    {
-      "id": "seed-java-record-dto",
-      "title": "Record DTO + Validation in Spring REST",
-      "language": "Java",
-      "category": "Code Snippet",
-      "tags": ["records", "dto", "rest", "validation"],
-      "description": "Prefer immutable Java records for API request/response payloads to keep controllers concise.",
-      "content": "```java\npublic record GreetingRequest(\n    @NotBlank String name,\n    String locale\n) {}\n\n@RestController\n@RequestMapping(\"/api/greetings\")\npublic class GreetingController {\n  @PostMapping\n  public ResponseEntity<GreetingResponse> create(\n      @Valid @RequestBody GreetingRequest request) {\n    return ResponseEntity.status(HttpStatus.CREATED)\n        .body(new GreetingResponse(\"Hello, \" + request.name()));\n  }\n}\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-24T10:45:00Z"
-    },
-    {
-      "id": "seed-react-abort-fetch",
-      "title": "useEffect Fetch with AbortController",
-      "language": "React",
-      "category": "Code Snippet",
-      "tags": ["hooks", "fetch", "cleanup", "race-condition"],
-      "description": "Prevents stale state updates and memory leaks when inputs change quickly or a component unmounts.",
-      "content": "```tsx\nuseEffect(() => {\n  const controller = new AbortController();\n  async function load() {\n    try {\n      const res = await fetch(`/api/items?q=${encodeURIComponent(query)}`, {\n        signal: controller.signal,\n      });\n      if (!res.ok) throw new Error(`HTTP ${res.status}`);\n      setItems(await res.json());\n    } catch (err) {\n      if ((err as Error).name !== \"AbortError\") setError(\"Load failed\");\n    }\n  }\n  load();\n  return () => controller.abort();\n}, [query]);\n```",
-      "pinned": true,
-      "updatedAt": "2026-12-23T19:15:00Z"
-    },
-    {
-      "id": "seed-ts-utility-types",
-      "title": "Handy TypeScript Utility Types",
-      "language": "TypeScript",
-      "category": "Quick Note",
-      "tags": ["types", "generics", "patterns"],
-      "description": "Quick refresher on everyday mapped types instead of duplicating interfaces.",
-      "content": "```ts\ntype CreatePayload<T> = Omit<T, \"id\" | \"createdAt\">;\ntype PatchPayload<T> = Partial<Pick<T, \"title\" | \"tags\" | \"content\">>;\ntype ById<T> = Record<string, T>;\n\nfunction isNonNull<T>(value: T | null | undefined): value is T {\n  return value != null;\n}\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-23T17:10:00Z"
-    },
-    {
-      "id": "seed-git-consolidate",
-      "title": "Undo Last Commit or Squash Safely",
-      "language": "Git",
-      "category": "Command",
-      "tags": ["rebase", "reset", "commits", "history"],
-      "description": "Keep commit history clean by grouping related fixes. Use soft reset to keep working changes staged.",
-      "content": "```bash\n# Undo last commit, keep changes staged\ngit reset --soft HEAD~1\n```\n\n```bash\n# Stage and amend without opening editor\ngit add -A && git commit --amend --no-edit\n```\n\n```bash\n# Compact graph log\ngit log --oneline --graph --decorate -n 15\n```",
-      "pinned": true,
-      "updatedAt": "2026-12-23T15:00:00Z"
-    },
-    {
-      "id": "seed-shell-port-kill",
-      "title": "Find & Kill Process on Port 8080",
-      "language": "Shell",
-      "category": "Troubleshooting / Gotcha",
-      "tags": ["port", "8080", "lsof", "macos", "linux"],
-      "description": "Fixes \"Port 8080 was already in use\" errors cleanly without restarting your terminal.",
-      "content": "```bash\n# Inspect what holds port 8080\nlsof -i :8080\n```\n\n```bash\n# Terminate gracefully, then force if stuck\nkill $(lsof -t -i:8080)\nkill -9 $(lsof -t -i:8080)\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-23T14:20:00Z"
-    },
-    {
-      "id": "seed-shell-curl-jq",
-      "title": "Debug REST APIs with curl + jq",
-      "language": "Shell",
-      "category": "Command",
-      "tags": ["curl", "jq", "api", "http"],
-      "description": "Checks HTTP status code and pretty-prints JSON response bodies in one command.",
-      "content": "```bash\ncurl -sS -w \"\\nHTTP %{http_code}\\n\" http://localhost:8080/actuator/health | jq .\n```\n\n```bash\ncurl -sS -X POST http://localhost:8080/api/items \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"sample\",\"active\":true}' | jq .\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-22T20:10:00Z"
-    },
-    {
-      "id": "seed-sql-pg-upsert",
-      "title": "PostgreSQL Upsert & Latest Row per Group",
-      "language": "SQL",
-      "category": "Code Snippet",
-      "tags": ["postgres", "upsert", "window-function", "cte"],
-      "description": "Idempotent insert/update pattern plus fast per-group deduplication using ROW_NUMBER().",
-      "content": "```sql\nINSERT INTO inventory (sku, qty, updated_at)\nVALUES ('SKU-101', 25, NOW())\nON CONFLICT (sku)\nDO UPDATE SET\n  qty = EXCLUDED.qty,\n  updated_at = NOW();\n\nSELECT * FROM (\n  SELECT *,\n    ROW_NUMBER() OVER (PARTITION BY sku ORDER BY updated_at DESC) AS rn\n  FROM inventory_events\n) t\nWHERE t.rn = 1;\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-22T18:05:00Z"
-    },
-    {
-      "id": "seed-gcp-cloud-run",
-      "title": "Cloud Run Deploy & Quick Log Tail",
-      "language": "GCP",
-      "category": "Command",
-      "tags": ["cloud-run", "gcloud", "deploy", "logs"],
-      "description": "Switch active project cleanly before deploying from source and inspecting recent revision logs.",
-      "content": "```bash\ngcloud config set project YOUR_PROJECT_ID\ngcloud config set run/region us-central1\n```\n\n```bash\ngcloud run deploy my-service \\\n  --source . \\\n  --allow-unauthenticated\n```\n\n```bash\ngcloud run services logs read my-service --limit=50\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-22T12:00:00Z"
-    },
-    {
-      "id": "seed-docker-cleanup",
-      "title": "Inspect & Prune Stale Docker Artifacts",
-      "language": "Docker",
-      "category": "Tip / Suggestion",
-      "tags": ["docker", "cleanup", "disk-space"],
-      "description": "Reclaims disk space safely by removing stopped containers and dangling layers without touching named volumes.",
-      "content": "```bash\ndocker system df\n```\n\n```bash\ndocker container prune -f && docker image prune -f\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-21T16:40:00Z"
-    },
-    {
-      "id": "seed-aem-eds-block",
-      "title": "AEM EDS Block Decoration Pattern",
-      "language": "AEM",
-      "category": "Code Snippet",
-      "tags": ["eds", "javascript", "blocks"],
-      "description": "Minimal ES module export structure for an Edge Delivery Services custom block.",
-      "content": "```js\nexport default function decorate(block) {\n  const rows = [...block.children];\n  rows.forEach((row) => {\n    row.classList.add(\"item-row\");\n  });\n}\n```",
-      "pinned": false,
-      "updatedAt": "2026-12-21T09:15:00Z"
-    }
-  ]
+    "version": 1,
+    "exportedAt": "2026-12-24T15:35:00Z",
+    "languages": [
+        {
+            "name": "Java",
+            "color": "#f97316"
+        },
+        {
+            "name": "Spring Boot",
+            "color": "#10b981"
+        },
+        {
+            "name": "React",
+            "color": "#06b6d4"
+        },
+        {
+            "name": "TypeScript",
+            "color": "#8b5cf6"
+        },
+        {
+            "name": "GCP",
+            "color": "#14b8a6"
+        },
+        {
+            "name": "AEM",
+            "color": "#ec4899"
+        },
+        {
+            "name": "SQL",
+            "color": "#eab308"
+        },
+        {
+            "name": "Shell",
+            "color": "#22c55e"
+        },
+        {
+            "name": "Python",
+            "color": "#f59e0b"
+        },
+        {
+            "name": "Git",
+            "color": "#f43f5e"
+        },
+        {
+            "name": "Docker",
+            "color": "#0ea5e9"
+        }
+    ],
+    "categories": [
+        "Command",
+        "Code Snippet",
+        "Quick Note",
+        "Tip / Suggestion",
+        "Troubleshooting / Gotcha",
+        "Config"
+    ],
+    "notes": [
+        {
+            "id": "java-001-execution-modes",
+            "title": "All Ways to Run Java Programs & Purpose of Each",
+            "language": "Java",
+            "category": "Command",
+            "tags": [
+                "java",
+                "java-25",
+                "javac",
+                "jar",
+                "jvm",
+                "basics"
+            ],
+            "description": "Every way to compile and run Java source files, bytecode, and executable JARs with JVM flags.",
+            "content": "### 1. Single-file source execution (quick scripts)\n```bash\njava Hello.java\n```\nCompiles in memory and executes immediately without leaving a `.class` file on disk.\n\n### 2. Classic compile then run\n```bash\njavac Hello.java\njava Hello\n```\n`javac` produces `Hello.class` bytecode. Run with the class name only (no `.class` suffix).\n\n### 3. Run with a custom classpath\n```bash\njavac -d out src/Main.java\njava -cp out com.example.Main\n```\n`-d out` outputs compiled classes into `out/`. `-cp out` tells the JVM where to look for classes and JARs.\n\n### 4. Run a packaged executable JAR\n```bash\njava -jar target/app.jar\n```\nUses `Main-Class` from `META-INF/MANIFEST.MF`.\n\n### 5. Override Spring profile and port at launch\n```bash\njava -Dserver.port=8081 -Dspring.profiles.active=local -jar target/app.jar\n```\n`-Dkey=value` passes JVM system properties that override `application.yaml`.\n\n### 6. Set container-safe JVM heap limits\n```bash\njava -Xms256m -Xmx512m -jar target/app.jar\n```\n`-Xms` sets initial heap size; `-Xmx` caps maximum heap size to prevent OOM kills in containers.\n\n### 7. Pass secrets via inline environment variables\n```bash\nDB_PASSWORD=secret java -jar target/app.jar\n```\nInjects environment variables for this single process only.",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-002-sdkman",
+            "title": "SDKMAN Java 25 Installation & Switching (macOS)",
+            "language": "Java",
+            "category": "Command",
+            "tags": [
+                "sdkman",
+                "java",
+                "java-25",
+                "macos",
+                "temurin",
+                "zsh"
+            ],
+            "description": "Install, list, switch, and verify JDK versions cleanly using SDKMAN on macOS.",
+            "content": "```bash\n# List all available JDK distributions\nsdk list java\n\n# Install Temurin Java 25\nsdk install java 25.0.3-tem\n\n# Switch for the current terminal session only\nsdk use java 25.0.3-tem\n\n# Set global default across all new terminals\nsdk default java 25.0.3-tem\n\n# Show currently active version\nsdk current java\n\n# Verify Java and JAVA_HOME\njava -version\njavac -version\necho $JAVA_HOME\nwhich java\n```\n\n**Tip:** If a project includes a `.sdkmanrc` file, run `sdk env` inside the project root to switch automatically.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-003-records-classes-enums",
+            "title": "Record vs Class vs Enum vs Interface vs Abstract Class",
+            "language": "Java",
+            "category": "Quick Note",
+            "tags": [
+                "java",
+                "records",
+                "oop",
+                "dto",
+                "design"
+            ],
+            "description": "Clear decision guide for choosing the right Java type declaration.",
+            "content": "- **`record`**: Immutable data carrier (API DTOs, events, value objects). Auto-generates constructor, accessors (`sku()` not `getSku()`), `equals()`, `hashCode()`, and `toString()`.\n- **`class`**: Standard mutable object or service with behavior (`@Service`, `@RestController`, `@Entity`).\n- **`enum`**: Fixed set of known constants with optional fields/methods (`OrderStatus.PENDING`, `RmaReason.DAMAGED`).\n- **`interface`**: Contract defining *what* methods a type supports without dictating *how*.\n- **`abstract class`**: Base class sharing common fields/logic among closely related subclasses (cannot be instantiated directly).\n\n```java\npublic enum RmaStatus { REQUESTED, APPROVED, REJECTED, CLOSED }\n\npublic record RmaDto(Long id, String sku, RmaStatus status, Instant createdAt) {\n  public RmaDto {\n    if (sku == null || sku.isBlank()) {\n      throw new IllegalArgumentException(\"SKU is required\");\n    }\n  }\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-004-collections-guide",
+            "title": "Java Collections Choosing Guide (List, Set, Map, Queue)",
+            "language": "Java",
+            "category": "Quick Note",
+            "tags": [
+                "java",
+                "collections",
+                "list",
+                "set",
+                "map"
+            ],
+            "description": "Performance characteristics and exact use cases for standard Java collection implementations.",
+            "content": "- **`ArrayList`**: Default `List`. Fast random index access `O(1)`, preserves insertion order, allows duplicates.\n- **`LinkedList`**: Good for frequent head/tail inserts, slow random lookup `O(n)`. Usually `ArrayDeque` is better.\n- **`HashSet`**: Unique items only, `O(1)` lookup, **no guaranteed order**.\n- **`LinkedHashSet`**: Unique items preserving insertion order.\n- **`TreeSet`**: Unique items sorted naturally or by a `Comparator` (`O(log n)`).\n- **`HashMap`**: Key-value lookup `O(1)`, allows one `null` key, **no guaranteed order**.\n- **`LinkedHashMap`**: Key-value lookup preserving insertion order.\n- **`ConcurrentHashMap`**: Thread-safe map for concurrent reads/writes without locking the entire map.\n- **`List.of(...)`, `Set.of(...)`, `Map.of(...)`**: Quick **immutable** collections (throw `NullPointerException` on nulls).",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-005-streams-collectors",
+            "title": "Java Streams & Collectors Complete Cheat Sheet",
+            "language": "Java",
+            "category": "Code Snippet",
+            "tags": [
+                "java",
+                "streams",
+                "collectors",
+                "functional",
+                "lambdas"
+            ],
+            "description": "Filter, map, flatMap, sort, group, partition, and aggregate collections cleanly.",
+            "content": "```java\n// 1. Filter + map + distinct + sort + immutable List\nList<String> skus = parts.stream()\n    .filter(p -> p.qty() > 0)\n    .map(Part::sku)\n    .distinct()\n    .sorted()\n    .toList();\n\n// 2. Flatten nested lists with flatMap\nList<String> allTags = notes.stream()\n    .flatMap(n -> n.tags().stream())\n    .distinct()\n    .toList();\n\n// 3. Group by key\nMap<String, List<Part>> byCategory = parts.stream()\n    .collect(Collectors.groupingBy(Part::category));\n\n// 4. Count items per group\nMap<String, Long> countByCategory = parts.stream()\n    .collect(Collectors.groupingBy(Part::category, Collectors.counting()));\n\n// 5. Partition into true/false buckets\nMap<Boolean, List<Part>> inStockSplit = parts.stream()\n    .collect(Collectors.partitioningBy(p -> p.qty() > 0));\n\n// 6. Build lookup Map safely when duplicate keys exist\nMap<String, Part> bySku = parts.stream()\n    .collect(Collectors.toMap(Part::sku, p -> p, (oldVal, newVal) -> newVal));\n\n// 7. Numeric sum / average\nint totalQty = parts.stream().mapToInt(Part::qty).sum();\nOptionalDouble avg = parts.stream().mapToInt(Part::qty).average();\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-006-optional-patterns",
+            "title": "Java Optional Best Practices & Anti-Patterns",
+            "language": "Java",
+            "category": "Tip / Suggestion",
+            "tags": [
+                "java",
+                "optional",
+                "null-safety",
+                "clean-code"
+            ],
+            "description": "Use Optional to express absence cleanly without calling .get() blindly.",
+            "content": "```java\n// Good: return Optional from lookup methods\nOptional<Part> findBySku(String sku);\n\n// Good: provide fallback value\nString name = findBySku(\"SKU-1\")\n    .map(Part::name)\n    .orElse(\"Unknown Part\");\n\n// Good: lazy fallback (only called if empty)\nPart fallback = findBySku(\"SKU-1\")\n    .orElseGet(() -> createDefaultPart());\n\n// Good: fail loudly with meaningful exception\nPart required = findBySku(\"SKU-1\")\n    .orElseThrow(() -> new NoSuchElementException(\"Part not found: SKU-1\"));\n\n// Good: conditional action\nfindBySku(\"SKU-1\").ifPresent(p -> log.info(\"Found {}\", p.sku()));\n```\n\n**Avoid:**\n- Never call `.get()` without checking `.isPresent()`.\n- Don't use `Optional` as a field type in entities or DTOs.\n- Don't use `Optional` for method parameters—use overloading or nullable checks instead.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-007-exceptions-hierarchy",
+            "title": "Checked vs Unchecked Exceptions & Try-With-Resources",
+            "language": "Java",
+            "category": "Quick Note",
+            "tags": [
+                "java",
+                "exceptions",
+                "error-handling",
+                "try-with-resources"
+            ],
+            "description": "Understand Java exception categories and automatic resource closing.",
+            "content": "- **Checked exceptions** (`IOException`, `SQLException`): Must be caught with `try/catch` or declared with `throws`. Use for recoverable external failures.\n- **Unchecked exceptions** (`RuntimeException`, `IllegalArgumentException`, `NullPointerException`): Do not require `throws`. Preferred in modern Spring Boot services because `@Transactional` rolls back on unchecked exceptions by default.\n- **Errors** (`OutOfMemoryError`, `StackOverflowError`): Serious JVM issues; never catch these.\n\n```java\n// Try-with-resources automatically closes AutoCloseable streams/connections\ntry (BufferedReader reader = Files.newBufferedReader(Path.of(\"data.csv\"))) {\n  return reader.lines().toList();\n} catch (IOException ex) {\n  throw new UncheckedIOException(\"Failed to read CSV\", ex);\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-008-time-api",
+            "title": "Modern java.time API (Instant, LocalDate, ZonedDateTime)",
+            "language": "Java",
+            "category": "Code Snippet",
+            "tags": [
+                "java",
+                "datetime",
+                "instant",
+                "timezone"
+            ],
+            "description": "Use java.time instead of legacy Date/Calendar classes for safe timezone handling.",
+            "content": "```java\n// UTC timestamp for databases & APIs\nInstant now = Instant.now();\nInstant later = now.plus(Duration.ofHours(2));\n\n// Date without time or timezone (birthdays, due dates)\nLocalDate today = LocalDate.now();\nLocalDate nextWeek = today.plusDays(7);\n\n// Timezone-aware date-time\nZonedDateTime dallasTime = now.atZone(ZoneId.of(\"America/Chicago\"));\n\n// Format to ISO string or custom pattern\nString iso = now.toString();\nString formatted = dallasTime.format(DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm z\"));\n\n// Parse ISO-8601 string back to Instant\nInstant parsed = Instant.parse(\"2026-12-24T15:35:00Z\");\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-009-generics-basics",
+            "title": "Java Generics & Bounded Wildcards (PECS Rule)",
+            "language": "Java",
+            "category": "Quick Note",
+            "tags": [
+                "java",
+                "generics",
+                "wildcards",
+                "types"
+            ],
+            "description": "Write reusable type-safe API wrappers and remember Producer Extends, Consumer Super.",
+            "content": "```java\n// Generic API response envelope\npublic record ApiResponse<T>(T data, String message, Instant timestamp) {}\n\n// Bounded type parameter\npublic static <T extends Comparable<T>> T max(T a, T b) {\n  return a.compareTo(b) >= 0 ? a : b;\n}\n```\n\n**PECS Rule (Producer Extends, Consumer Super):**\n- Use `List<? extends Number>` when a method only **reads** numbers out (producer).\n- Use `List<? super Integer>` when a method only **writes** integers in (consumer).",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "java-010-string-methods",
+            "title": "Useful Modern Java String & Text Block Patterns",
+            "language": "Java",
+            "category": "Code Snippet",
+            "tags": [
+                "java",
+                "strings",
+                "text-blocks",
+                "formatting"
+            ],
+            "description": "Multiline JSON/SQL text blocks, safe blanks checking, and clean string formatting.",
+            "content": "```java\n// Text block (Java 15+) for readable SQL or JSON\nString sql = \"\"\"\n    SELECT id, sku, qty\n    FROM parts\n    WHERE active = true\n    ORDER BY sku\n    \"\"\";\n\n// Formatted string\nString msg = \"Part %s has %d units left\".formatted(\"SKU-101\", 12);\n\n// isBlank() vs isEmpty()\n\"   \".isEmpty(); // false\n\"   \".isBlank(); // true\n\n// strip() handles Unicode whitespace better than trim()\nString clean = \"  hello  \".strip();\n\n// Join collections\nString csv = String.join(\", \", List.of(\"A\", \"B\", \"C\"));\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-001-maven-commands",
+            "title": "Every Maven Wrapper Command & npm Equivalents",
+            "language": "Spring Boot",
+            "category": "Command",
+            "tags": [
+                "maven",
+                "mvnw",
+                "spring-boot",
+                "npm",
+                "lifecycle"
+            ],
+            "description": "Complete reference for ./mvnw lifecycle phases, flags, and what each does.",
+            "content": "- `./mvnw validate` — Checks `pom.xml` syntax and required project info.\n- `./mvnw clean` — Deletes `target/` build folder (like `rm -rf dist`).\n- `./mvnw compile` — Downloads dependencies to `~/.m2` (like `npm install`) and compiles `src/main/java` into `target/classes`.\n- `./mvnw test` — Compiles and runs JUnit tests in `src/test/java` (like `npm test`).\n- `./mvnw package` — Builds executable fat JAR inside `target/` (like `npm run build`).\n- `./mvnw package -DskipTests` — Builds JAR while skipping test execution (still compiles tests).\n- `./mvnw package -Dmaven.test.skip=true` — Skips both compiling and running tests.\n- `./mvnw verify` — Runs integration tests and quality checks.\n- `./mvnw install` — Installs the built JAR into your local `~/.m2/repository`.\n- `./mvnw spring-boot:run` — Compiles and starts the embedded server (like `npm run dev`).\n- `./mvnw spring-boot:run -Dspring-boot.run.profiles=local` — Starts server with `local` profile active.\n- `./mvnw dependency:tree` — Shows all transitive dependencies (like `npm ls`).\n- `./mvnw -U clean compile` — Forces re-checking remote repos for updated snapshot dependencies.\n- `./mvnw -o clean package` — Offline mode; uses only already-cached `~/.m2` dependencies.",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-002-layered-architecture",
+            "title": "Spring Boot Layered Architecture (model / service / controller)",
+            "language": "Spring Boot",
+            "category": "Quick Note",
+            "tags": [
+                "spring-boot",
+                "architecture",
+                "layers",
+                "mvc",
+                "rest"
+            ],
+            "description": "Standard package layout for maintainable, testable Spring Boot microservices.",
+            "content": "```\nsrc/main/java/com/example/service/\n  Application.java\n  controller/    -> @RestController (HTTP routing, @Valid, status codes)\n  service/       -> @Service (business logic, @Transactional)\n  repository/    -> @Repository (Spring Data JPA / JdbcClient)\n  model/         -> @Entity domain models\n  dto/           -> Java records for request/response payloads\n  config/        -> @Configuration (Security, CORS, OpenAPI, RestClient)\n  exception/     -> @RestControllerAdvice & custom exceptions\n```\n\n**Rule of thumb:** Keep controllers thin. Never return JPA `@Entity` objects directly from controllers—map them to `record` DTOs instead.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-003-annotations-cheatsheet",
+            "title": "Essential Spring Boot Annotations Explained",
+            "language": "Spring Boot",
+            "category": "Quick Note",
+            "tags": [
+                "spring-boot",
+                "annotations",
+                "di",
+                "rest",
+                "jpa"
+            ],
+            "description": "Quick definitions of the core annotations used in Spring Boot APIs.",
+            "content": "- `@SpringBootApplication` — Enables auto-configuration, component scanning, and configuration.\n- `@RestController` — Combines `@Controller` + `@ResponseBody` (serializes return values to JSON).\n- `@RequestMapping(\"/api/v1/parts\")` — Base URL path for the controller.\n- `@GetMapping`, `@PostMapping`, `@PutMapping`, `@PatchMapping`, `@DeleteMapping` — HTTP verb mappings.\n- `@PathVariable` — Extracts `/parts/{id}` from the URL path.\n- `@RequestParam` — Extracts `?page=0&size=20` query params.\n- `@RequestBody` — Deserializes JSON request body into a Java object/record.\n- `@Valid` — Runs Jakarta Bean Validation rules (`@NotBlank`, `@Min`, `@Email`, etc.).\n- `@Service` / `@Repository` / `@Component` — Stereotype annotations registering beans in Spring context.\n- `@Configuration` / `@Bean` — Declares custom Spring-managed objects.\n- `@Value(\"${app.timeout:5000}\")` — Injects a single property value with optional default.\n- `@ConfigurationProperties(prefix = \"app\")` — Binds a group of YAML properties to a record/class.\n- `@Transactional` — Executes database operations inside a single atomic transaction.\n- `@RestControllerAdvice` — Centralized exception handler for all controllers.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-004-crud-controller",
+            "title": "Complete Spring Boot CRUD Controller Template",
+            "language": "Spring Boot",
+            "category": "Code Snippet",
+            "tags": [
+                "spring-boot",
+                "crud",
+                "rest",
+                "response-entity",
+                "validation"
+            ],
+            "description": "Constructor-injected controller returning proper 200, 201 Created, 204 No Content, and 404 status codes.",
+            "content": "```java\n@RestController\n@RequestMapping(\"/api/v1/items\")\npublic class ItemController {\n\n  private final ItemService service;\n\n  public ItemController(ItemService service) {\n    this.service = service;\n  }\n\n  @GetMapping\n  public List<ItemResponse> list(@RequestParam(required = false) String status) {\n    return service.findAll(status);\n  }\n\n  @GetMapping(\"/{id}\")\n  public ResponseEntity<ItemResponse> getById(@PathVariable Long id) {\n    return service.findById(id)\n        .map(ResponseEntity::ok)\n        .orElseGet(() -> ResponseEntity.notFound().build());\n  }\n\n  @PostMapping\n  public ResponseEntity<ItemResponse> create(@Valid @RequestBody CreateItemRequest request) {\n    ItemResponse created = service.create(request);\n    URI location = URI.create(\"/api/v1/items/\" + created.id());\n    return ResponseEntity.created(location).body(created);\n  }\n\n  @PatchMapping(\"/{id}\")\n  public ResponseEntity<ItemResponse> update(\n      @PathVariable Long id,\n      @Valid @RequestBody UpdateItemRequest request) {\n    return ResponseEntity.ok(service.update(id, request));\n  }\n\n  @DeleteMapping(\"/{id}\")\n  public ResponseEntity<Void> delete(@PathVariable Long id) {\n    service.delete(id);\n    return ResponseEntity.noContent().build();\n  }\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-005-global-exception-handler",
+            "title": "Global Exception Handler (@RestControllerAdvice)",
+            "language": "Spring Boot",
+            "category": "Code Snippet",
+            "tags": [
+                "spring-boot",
+                "exceptions",
+                "validation",
+                "json",
+                "api"
+            ],
+            "description": "Consistent JSON error responses for 400 validation errors, 404 not found, 409 conflict, and 500 fallback.",
+            "content": "```java\n@RestControllerAdvice\npublic class GlobalExceptionHandler {\n\n  @ExceptionHandler(MethodArgumentNotValidException.class)\n  public ResponseEntity> handleValidation(MethodArgumentNotValidException ex) {\n    Map<String, String> fieldErrors = new LinkedHashMap<>();\n    ex.getBindingResult().getFieldErrors()\n        .forEach(err -> fieldErrors.put(err.getField(), err.getDefaultMessage()));\n    return ResponseEntity.badRequest().body(Map.of(\n        \"error\", \"VALIDATION_FAILED\",\n        \"fields\", fieldErrors,\n        \"timestamp\", Instant.now().toString()\n    ));\n  }\n\n  @ExceptionHandler(NoSuchElementException.class)\n  public ResponseEntity> handleNotFound(NoSuchElementException ex) {\n    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(\n        \"error\", \"NOT_FOUND\",\n        \"message\", ex.getMessage(),\n        \"timestamp\", Instant.now().toString()\n    ));\n  }\n\n  @ExceptionHandler(IllegalStateException.class)\n  public ResponseEntity> handleConflict(IllegalStateException ex) {\n    return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(\n        \"error\", \"CONFLICT\",\n        \"message\", ex.getMessage(),\n        \"timestamp\", Instant.now().toString()\n    ));\n  }\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-006-security-jwt-cors",
+            "title": "Spring Security Stateless JWT + CORS Config",
+            "language": "Spring Boot",
+            "category": "Config",
+            "tags": [
+                "spring-security",
+                "jwt",
+                "firebase",
+                "cors",
+                "oauth2"
+            ],
+            "description": "Validate Bearer JWT tokens (e.g., Firebase Auth) while permitting Actuator health checks and OPTIONS preflights.",
+            "content": "```java\n@Configuration\n@EnableWebSecurity\npublic class SecurityConfig {\n\n  @Bean\n  SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n    return http\n        .cors(Customizer.withDefaults())\n        .csrf(AbstractHttpConfigurer::disable)\n        .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n        .authorizeHttpRequests(auth -> auth\n            .requestMatchers(\"/actuator/health\", \"/actuator/info\", \"/swagger-ui/**\", \"/v3/api-docs/**\").permitAll()\n            .requestMatchers(HttpMethod.OPTIONS, \"/**\").permitAll()\n            .anyRequest().authenticated())\n        .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))\n        .build();\n  }\n\n  @Bean\n  CorsConfigurationSource corsConfigurationSource() {\n    CorsConfiguration config = new CorsConfiguration();\n    config.setAllowedOrigins(List.of(\"http://localhost:5173\", \"[https://your-app.example.com](https://your-app.example.com)\"));\n    config.setAllowedMethods(List.of(\"GET\", \"POST\", \"PUT\", \"PATCH\", \"DELETE\", \"OPTIONS\"));\n    config.setAllowedHeaders(List.of(\"Authorization\", \"Content-Type\"));\n    config.setAllowCredentials(true);\n\n    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();\n    source.registerCorsConfiguration(\"/**\", config);\n    return source;\n  }\n}\n```",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-007-yaml-port-gotcha",
+            "title": "YAML Gotcha: server.port Nested Under spring:",
+            "language": "Spring Boot",
+            "category": "Troubleshooting / Gotcha",
+            "tags": [
+                "yaml",
+                "port",
+                "8080",
+                "application.yaml",
+                "gotcha"
+            ],
+            "description": "Why Spring Boot silently ignores server.port and stays on 8080.",
+            "content": "YAML indentation defines hierarchy. If `server:` is indented inside `spring:`, Spring Boot ignores it completely and starts on default port `8080`.\n\n**Wrong:**\n```yaml\nspring:\n  application:\n    name: hello-service\n  server:\n    port: 8081\n```\n\n**Correct (`server:` is top-level):**\n```yaml\nspring:\n  application:\n    name: hello-service\n\nserver:\n  port: 8081\n```",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-008-package-mismatch-gotcha",
+            "title": "Package Mismatch (hello_service vs helloservice)",
+            "language": "Spring Boot",
+            "category": "Troubleshooting / Gotcha",
+            "tags": [
+                "spring-boot",
+                "package",
+                "compile-error",
+                "component-scan"
+            ],
+            "description": "Fix compilation errors and unexpected 404s caused by mismatched package names.",
+            "content": "1. Every `.java` file's `package ...;` statement must exactly match its directory path under `src/main/java/`.\n2. Spring Initializr turns hyphens (`hello-service`) into underscores (`hello_service`) in package names.\n3. `@SpringBootApplication` only component-scans its own package and sub-packages. A controller in `com.learn.helloservice.controller` will never be registered if main is in `com.learn.hello_service`.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-009-yaml-env-production",
+            "title": "Production application.yaml (Env Fallbacks, Flyway, Actuator)",
+            "language": "Spring Boot",
+            "category": "Config",
+            "tags": [
+                "yaml",
+                "env",
+                "flyway",
+                "actuator",
+                "swagger",
+                "cloud-run"
+            ],
+            "description": "Complete YAML config supporting local defaults and Cloud Run environment overrides.",
+            "content": "```yaml\nserver:\n  port: ${PORT:8081}\n\nspring:\n  application:\n    name: parts-api\n  datasource:\n    url: ${DB_URL:jdbc:postgresql://localhost:5432/partsdb}\n    username:${DB_USER:postgres}\n    password: ${DB_PASSWORD:localpass}\n  jpa:\n    open-in-view: false\n    hibernate:\n      ddl-auto: validate\n  flyway:\n    enabled:${FLYWAY_ENABLED:true}\n    locations: classpath:db/migration\n\nmanagement:\n  endpoints:\n    web:\n      exposure:\n        include: health,info,metrics\n  endpoint:\n    health:\n      show-details: when-authorized\n\nspringdoc:\n  swagger-ui:\n    path: /swagger-ui.html\n    operations-sorter: method\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-010-devtools-hot-reload",
+            "title": "Spring Boot DevTools Hot Reload (Like Nodemon)",
+            "language": "Spring Boot",
+            "category": "Tip / Suggestion",
+            "tags": [
+                "spring-boot",
+                "devtools",
+                "hot-reload",
+                "maven"
+            ],
+            "description": "Auto-restart Spring Boot during local development whenever classes are recompiled.",
+            "content": "Add to `pom.xml`:\n```xml\n<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-devtools</artifactId>\n  <scope>runtime</scope>\n  <optional>true</optional>\n</dependency>\n```\nRun `./mvnw spring-boot:run`. Whenever you recompile (`./mvnw compile` or IDE auto-build), DevTools restarts the app context in ~1 second instead of a full JVM boot.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-011-restclient-calls",
+            "title": "Calling Other Microservices with Spring RestClient",
+            "language": "Spring Boot",
+            "category": "Code Snippet",
+            "tags": [
+                "spring-boot",
+                "restclient",
+                "microservices",
+                "http"
+            ],
+            "description": "Modern synchronous HTTP client introduced in Spring Boot 3.2+ to replace RestTemplate.",
+            "content": "```java\n@Configuration\npublic class HttpClientConfig {\n\n  @Bean\n  RestClient inventoryClient(@Value(\"${services.inventory.url}\") String baseUrl) {\n    return RestClient.builder()\n        .baseUrl(baseUrl)\n        .defaultHeader(\"Accept\", \"application/json\")\n        .build();\n  }\n}\n\n// Usage inside a @Service\nInventoryResponse res = inventoryClient.get()\n    .uri(\"/api/v1/stock/{sku}\", sku)\n    .retrieve()\n    .body(InventoryResponse.class);\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sb-012-testing-basics",
+            "title": "Spring Boot Unit Testing with JUnit 5 & Mockito",
+            "language": "Spring Boot",
+            "category": "Code Snippet",
+            "tags": [
+                "spring-boot",
+                "junit",
+                "mockito",
+                "testing"
+            ],
+            "description": "Fast unit test for a service layer class without booting the full Spring context.",
+            "content": "```java\n@ExtendWith(MockitoExtension.class)\nclass ItemServiceTest {\n\n  @Mock\n  private ItemRepository repository;\n\n  @InjectMocks\n  private ItemService service;\n\n  @Test\n  void findByIdReturnsItemWhenPresent() {\n    when(repository.findById(1L)).thenReturn(Optional.of(new Item(1L, \"SKU-1\")));\n\n    Optional<ItemResponse> result = service.findById(1L);\n\n    assertTrue(result.isPresent());\n    assertEquals(\"SKU-1\", result.get().sku());\n  }\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "react-001-abort-fetch",
+            "title": "useEffect Data Fetching with AbortController",
+            "language": "React",
+            "category": "Code Snippet",
+            "tags": [
+                "react",
+                "hooks",
+                "fetch",
+                "abortcontroller",
+                "cleanup"
+            ],
+            "description": "Cancel stale requests when query params change or components unmount.",
+            "content": "```tsx\nuseEffect(() => {\n  const controller = new AbortController();\n\n  async function load() {\n    setLoading(true);\n    setError(null);\n    try {\n      const res = await fetch(`/api/items?q=${encodeURIComponent(query)}`, {\n        signal: controller.signal,\n      });\n      if (!res.ok) throw new Error(`HTTP ${res.status}`);\n      setItems(await res.json());\n    } catch (err) {\n      if ((err as Error).name !== \"AbortError\") {\n        setError(\"Failed to load items\");\n      }\n    } finally {\n      setLoading(false);\n    }\n  }\n\n  load();\n  return () => controller.abort();\n}, [query]);\n```",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "react-002-api-client-bearer",
+            "title": "Reusable Typed Fetch Client with Bearer Token",
+            "language": "React",
+            "category": "Code Snippet",
+            "tags": [
+                "react",
+                "typescript",
+                "fetch",
+                "firebase",
+                "bearer"
+            ],
+            "description": "Centralize API base URL, Authorization headers, and HTTP error handling.",
+            "content": "```ts\nconst API_BASE = import.meta.env.VITE_API_BASE_URL ?? \"http://localhost:8081\";\n\nexport async function apiRequest<T>(\n  path: string,\n  options: RequestInit & { token?: string } = {}\n): Promise<T> {\n  const { token, headers, ...rest } = options;\n  const merged = new Headers(headers);\n\n  if (rest.body && !merged.has(\"Content-Type\")) {\n    merged.set(\"Content-Type\", \"application/json\");\n  }\n  if (token) {\n    merged.set(\"Authorization\", `Bearer ${token}`);\n  }\n\n  const res = await fetch(`${API_BASE}${path}`, { ...rest, headers: merged });\n  if (!res.ok) {\n    const text = await res.text();\n    throw new Error(`HTTP ${res.status}: ${text || res.statusText}`);\n  }\n  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "react-003-hooks-reference",
+            "title": "React Hooks Quick Reference & Dependency Rules",
+            "language": "React",
+            "category": "Quick Note",
+            "tags": [
+                "react",
+                "hooks",
+                "useState",
+                "useEffect",
+                "useMemo"
+            ],
+            "description": "When to use each core React hook and avoid unnecessary re-renders.",
+            "content": "- **`useState`**: Local component state that triggers a re-render when updated.\n- **`useEffect`**: Synchronize with external systems (APIs, event listeners, timers). Always include a cleanup function when subscribing.\n- **`useRef`**: Mutable container that persists across renders **without** triggering a re-render (DOM refs, timer IDs).\n- **`useMemo`**: Cache an expensive derived calculation between renders.\n- **`useCallback`**: Cache a function reference passed to memoized children or effect dependency arrays.\n- **`useContext`**: Share global read-mostly state (auth user, theme) without prop drilling.\n\n**Rule:** Never call hooks inside loops, conditions, or nested functions.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "react-004-pnpm-vite-gotchas",
+            "title": "pnpm & Vite Build/CI Troubleshooting Gotchas",
+            "language": "React",
+            "category": "Troubleshooting / Gotcha",
+            "tags": [
+                "pnpm",
+                "vite",
+                "github-pages",
+                "env",
+                "ci"
+            ],
+            "description": "Solutions for pnpm-workspace.yaml errors, missing env vars, and blank GitHub Pages deploys.",
+            "content": "- **`ERROR packages field missing or empty`**: An empty or malformed `pnpm-workspace.yaml` is present. Delete it for single-app repos, or define `packages:` with valid globs for monorepos.\n- **`ERR_PNPM_NO_MATCHING_VERSION`**: A package version doesn't exist on npm. Verify with `pnpm view <pkg> versions --json`.\n- **Env var is `undefined` in browser**: Prefix with `VITE_` in `.env.local` and restart `pnpm dev`.\n- **Blank screen on GitHub Pages**: Set `base: '/repo-name/'` inside `vite.config.ts` so JS/CSS paths resolve correctly.",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "react-005-vite-config-pages",
+            "title": "Vite Config Template for GitHub Pages + API Proxy",
+            "language": "React",
+            "category": "Config",
+            "tags": [
+                "vite",
+                "react",
+                "proxy",
+                "github-pages"
+            ],
+            "description": "Avoid local CORS issues with a Vite dev proxy and deploy cleanly to GitHub Pages.",
+            "content": "```ts\nimport { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  base: \"/your-repo-name/\",\n  server: {\n    port: 5173,\n    proxy: {\n      \"/api\": {\n        target: \"http://localhost:8081\",\n        changeOrigin: true,\n      },\n    },\n  },\n});\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "react-006-pnpm-cli-commands",
+            "title": "Everyday pnpm CLI Commands",
+            "language": "React",
+            "category": "Command",
+            "tags": [
+                "pnpm",
+                "cli",
+                "packages",
+                "scripts"
+            ],
+            "description": "Fast package management commands using pnpm.",
+            "content": "```bash\npnpm install                     # Install dependencies\npnpm install --frozen-lockfile   # Strict CI install\npnpm add axios                   # Add runtime dependency\npnpm add -D @types/node          # Add dev dependency\npnpm remove axios                # Remove dependency\npnpm update                      # Update within semver ranges\npnpm view react version          # Check latest published version\npnpm dev                         # Run dev script\npnpm build                       # Run production build\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "ts-001-utility-types",
+            "title": "TypeScript Built-in Utility Types Cheat Sheet",
+            "language": "TypeScript",
+            "category": "Quick Note",
+            "tags": [
+                "typescript",
+                "utility-types",
+                "generics",
+                "patterns"
+            ],
+            "description": "Transform existing interfaces instead of duplicating type definitions.",
+            "content": "```ts\ninterface Note {\n  id: string;\n  title: string;\n  content: string;\n  tags: string[];\n  createdAt: string;\n}\n\ntype CreateNote = Omit<Note, \"id\" | \"createdAt\">;\ntype PatchNote = Partial<Pick<Note, \"title\" | \"content\" | \"tags\">>;\ntype NoteMap = Record<string, Note>;\ntype ImmutableNote = Readonly<Note>;\ntype RequiredNote = Required<PatchNote>;\ntype NoteTitle = Note[\"title\"]; // Indexed access type\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "ts-002-narrowing-unions",
+            "title": "Discriminated Unions & Safe Error Narrowing",
+            "language": "TypeScript",
+            "category": "Code Snippet",
+            "tags": [
+                "typescript",
+                "narrowing",
+                "unions",
+                "strict"
+            ],
+            "description": "Model mutually exclusive UI states and handle catch(err: unknown) safely.",
+            "content": "```ts\ntype AsyncState<T> =\n  | { status: \"idle\" }\n  | { status: \"loading\" }\n  | { status: \"success\"; data: T }\n  | { status: \"error\"; message: string };\n\nfunction getErrorMessage(err: unknown): string {\n  if (err instanceof Error) return err.message;\n  if (typeof err === \"string\") return err;\n  return \"An unexpected error occurred\";\n}\n\nfunction isNonNull<T>(val: T | null | undefined): val is T {\n  return val != null;\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "ts-003-generics-helpers",
+            "title": "Practical TypeScript Generic Helpers",
+            "language": "TypeScript",
+            "category": "Code Snippet",
+            "tags": [
+                "typescript",
+                "generics",
+                "helpers",
+                "arrays"
+            ],
+            "description": "Reusable groupBy and keyBy utilities with full type inference.",
+            "content": "```ts\nexport function groupBy<T, K extends PropertyKey>(\n  items: T[],\n  getKey: (item: T) => K\n): Record<K, T[]> {\n  return items.reduce((acc, item) => {\n    const key = getKey(item);\n    (acc[key] ??= []).push(item);\n    return acc;\n  }, {} as Record<K, T[]>);\n}\n\nexport function keyBy<T, K extends PropertyKey>(\n  items: T[],\n  getKey: (item: T) => K\n): Record<K, T> {\n  return Object.fromEntries(items.map((i) => [getKey(i), i])) as Record<K, T>;\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "gcp-001-cloud-run-deploy",
+            "title": "GCP Cloud Run Deploy, Traffic & Log Commands",
+            "language": "GCP",
+            "category": "Command",
+            "tags": [
+                "gcp",
+                "cloud-run",
+                "gcloud",
+                "logs",
+                "deploy"
+            ],
+            "description": "Always pass --project, --region, and --port explicitly to avoid misdeployments.",
+            "content": "```bash\n# Check active account & config\ngcloud auth list\ngcloud config list\n\n# Deploy container image to Cloud Run\ngcloud run deploy parts-api \\\n  --project=YOUR_PROJECT_ID \\\n  --region=us-east1 \\\n  --image=us-east1-docker.pkg.dev/PROJECT/REPO/IMAGE:TAG \\\n  --port=8081 \\\n  --allow-unauthenticated\n\n# List services & revisions\ngcloud run services list --region=us-east1\ngcloud run revisions list --service=parts-api --region=us-east1\n\n# Read latest logs\ngcloud run services logs read parts-api --region=us-east1 --limit=50\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "gcp-002-cloud-run-port-gotcha",
+            "title": "Cloud Run Startup Probe Failed (Port 8080 vs 8081)",
+            "language": "GCP",
+            "category": "Troubleshooting / Gotcha",
+            "tags": [
+                "gcp",
+                "cloud-run",
+                "port",
+                "startup-probe",
+                "8080",
+                "8081"
+            ],
+            "description": "Fix 'Container failed to start and then listen on the port defined by PORT'.",
+            "content": "Cloud Run expects containers to listen on the port specified by the `PORT` environment variable (default `8080`).\n\n**Fix option 1 (recommended):** In `application.yaml`, bind to `PORT`:\n```yaml\nserver:\n  port: ${PORT:8081}\n```\n\n**Fix option 2:** Deploy explicitly with `--port=8081`:\n```bash\ngcloud run deploy parts-api --image=IMAGE_URL --region=us-east1 --port=8081\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "gcp-003-secret-manager",
+            "title": "GCP Secret Manager Create, Rotate & Mount",
+            "language": "GCP",
+            "category": "Command",
+            "tags": [
+                "gcp",
+                "secret-manager",
+                "security",
+                "cloud-run"
+            ],
+            "description": "Manage database passwords and API keys securely without committing them to Git.",
+            "content": "```bash\n# Create a secret\necho -n \"my-db-pass\" | gcloud secrets create DB_PASSWORD --data-file=-\n\n# Rotate (add a new version)\necho -n \"new-db-pass\" | gcloud secrets versions add DB_PASSWORD --data-file=-\n\n# Read latest version\ngcloud secrets versions access latest --secret=DB_PASSWORD\n\n# Grant Cloud Run service account read access\ngcloud secrets add-iam-policy-binding DB_PASSWORD \\\n  --member=\"serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com\" \\\n  --role=\"roles/secretmanager.secretAccessor\"\n\n# Mount secret as env var on Cloud Run\ngcloud run services update parts-api \\\n  --region=us-east1 \\\n  --set-secrets=DB_PASSWORD=DB_PASSWORD:latest\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "gcp-004-cloud-build-yaml",
+            "title": "Cloud Build YAML for Java 25 Spring Boot -> Cloud Run",
+            "language": "GCP",
+            "category": "Config",
+            "tags": [
+                "gcp",
+                "cloud-build",
+                "artifact-registry",
+                "maven",
+                "cloud-run"
+            ],
+            "description": "End-to-end CI/CD pipeline building a Maven JAR, Docker image, push, and Cloud Run deploy.",
+            "content": "```yaml\nsteps:\n  - name: maven:3.9-eclipse-temurin-25\n    dir: services/parts-api\n    args: [\"mvn\", \"clean\", \"package\", \"-DskipTests\"]\n\n  - name: gcr.io/cloud-builders/docker\n    dir: services/parts-api\n    args:\n      - build\n      - -t\n      - us-east1-docker.pkg.dev/$PROJECT_ID/apps/parts-api:$SHORT_SHA\n      - .\n\n  - name: gcr.io/cloud-builders/docker\n    args: [\"push\", \"us-east1-docker.pkg.dev/$PROJECT_ID/apps/parts-api:$SHORT_SHA\"]\n\n  - name: gcr.io/[google.com/cloudsdktool/cloud-sdk](https://google.com/cloudsdktool/cloud-sdk)\n    entrypoint: gcloud\n    args:\n      - run\n      - deploy\n      - parts-api\n      - --image=us-east1-docker.pkg.dev/$PROJECT_ID/apps/parts-api:$SHORT_SHA\n      - --region=us-east1\n      - --port=8081\n\nimages:\n  - us-east1-docker.pkg.dev/$PROJECT_ID/apps/parts-api:$SHORT_SHA\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "gcp-005-iam-pubsub-ace",
+            "title": "GCP IAM & Pub/Sub Quick Commands (ACE Exam)",
+            "language": "GCP",
+            "category": "Command",
+            "tags": [
+                "gcp",
+                "iam",
+                "pubsub",
+                "ace",
+                "gcloud"
+            ],
+            "description": "High-frequency gcloud commands for IAM policy bindings and Pub/Sub messaging.",
+            "content": "```bash\n# View project IAM policy\ngcloud projects get-iam-policy YOUR_PROJECT_ID\n\n# Add a role binding\ngcloud projects add-iam-policy-binding YOUR_PROJECT_ID \\\n  --member=\"user:example@domain.com\" \\\n  --role=\"roles/viewer\"\n\n# Create Pub/Sub topic and subscription\ngcloud pubsub topics create orders-events\ngcloud pubsub subscriptions create orders-sub --topic=orders-events\n\n# Publish and pull a test message\ngcloud pubsub topics publish orders-events --message=\"order-created\"\ngcloud pubsub subscriptions pull orders-sub --auto-ack\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sql-001-postgres-upsert-window",
+            "title": "PostgreSQL Upsert, CTEs & Window Functions",
+            "language": "SQL",
+            "category": "Code Snippet",
+            "tags": [
+                "sql",
+                "postgres",
+                "upsert",
+                "cte",
+                "window-function"
+            ],
+            "description": "Idempotent ON CONFLICT updates and latest-row-per-group queries using ROW_NUMBER().",
+            "content": "```sql\n-- Idempotent upsert\nINSERT INTO inventory (sku, qty, updated_at)\nVALUES ('SKU-101', 25, NOW())\nON CONFLICT (sku)\nDO UPDATE SET\n  qty = EXCLUDED.qty,\n  updated_at = NOW();\n\n-- Latest row per group using CTE + ROW_NUMBER()\nWITH ranked AS (\n  SELECT\n    id,\n    sku,\n    qty,\n    updated_at,\n    ROW_NUMBER() OVER (PARTITION BY sku ORDER BY updated_at DESC) AS rn\n  FROM inventory_events\n)\nSELECT id, sku, qty, updated_at\nFROM ranked\nWHERE rn = 1;\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sql-002-psql-meta-commands",
+            "title": "PostgreSQL psql Meta-Commands Cheat Sheet",
+            "language": "SQL",
+            "category": "Command",
+            "tags": [
+                "sql",
+                "postgres",
+                "psql",
+                "cli"
+            ],
+            "description": "Essential backslash commands to inspect databases, schemas, tables, indexes, and roles.",
+            "content": "```sql\n\\l            -- List all databases\n\\c dbname     -- Connect to a different database\n\\dn           -- List schemas\n\\dt           -- List tables in current schema\n\\dt *.*       -- List tables across all schemas\n\\d+ table     -- Show columns, types, constraints, indexes\n\\di           -- List indexes\n\\du           -- List users and roles\n\\x            -- Toggle expanded vertical display\n\\timing       -- Show query execution time\n\\q            -- Quit psql\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sql-003-flyway-rules",
+            "title": "Flyway Migration Naming & Troubleshooting Rules",
+            "language": "SQL",
+            "category": "Troubleshooting / Gotcha",
+            "tags": [
+                "sql",
+                "flyway",
+                "migrations",
+                "spring-boot",
+                "postgres"
+            ],
+            "description": "Avoid checksum mismatches and failed Spring Boot startups with Flyway.",
+            "content": "- Store files in `src/main/resources/db/migration/`.\n- Use **double underscore** after version: `V1__create_parts.sql`, `V2__seed_inventory.sql`.\n- **Never modify** an already-applied `V*` migration—Flyway checksum validation will abort startup.\n- Always add a new `V{next}__description.sql` file for schema changes.\n- `R__views.sql` (repeatable) re-runs automatically whenever its checksum changes—useful for SQL views.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "sql-004-joins-indexes",
+            "title": "SQL Joins & Indexing Quick Reference",
+            "language": "SQL",
+            "category": "Quick Note",
+            "tags": [
+                "sql",
+                "joins",
+                "indexes",
+                "performance"
+            ],
+            "description": "Visual summary of join types and when to add a B-tree index in PostgreSQL.",
+            "content": "- **`INNER JOIN`**: Only rows matching in both tables.\n- **`LEFT JOIN`**: All rows from left table + matching right rows (`NULL` if no match).\n- **`RIGHT JOIN`**: All rows from right table + matching left rows.\n- **`FULL OUTER JOIN`**: All rows from both tables.\n\n**Indexing tip:** Always index foreign keys (`requisition_id`) and columns frequently used in `WHERE`, `JOIN`, or `ORDER BY`:\n```sql\nCREATE INDEX IF NOT EXISTS idx_events_sku_updated\n  ON inventory_events (sku, updated_at DESC);\n\nEXPLAIN ANALYZE SELECT * FROM inventory_events WHERE sku = 'SKU-101';\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "shell-001-port-kill",
+            "title": "Find & Kill Process Holding Port 8080 / 8081",
+            "language": "Shell",
+            "category": "Troubleshooting / Gotcha",
+            "tags": [
+                "shell",
+                "port",
+                "8080",
+                "lsof",
+                "macos",
+                "linux"
+            ],
+            "description": "Resolve 'Port was already in use' cleanly on macOS or Linux.",
+            "content": "```bash\n# Inspect process holding port 8080\nlsof -i :8080\n\n# Graceful kill (SIGTERM)\nkill $(lsof -t -i:8080)\n\n# Force kill if still stuck (SIGKILL)\nkill -9 $(lsof -t -i:8080)\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "shell-002-curl-jq-debug",
+            "title": "Debug REST APIs, Bearer Auth & CORS with curl + jq",
+            "language": "Shell",
+            "category": "Command",
+            "tags": [
+                "shell",
+                "curl",
+                "jq",
+                "cors",
+                "bearer",
+                "http"
+            ],
+            "description": "Verify HTTP status codes, JSON responses, JWT auth, and CORS preflight headers.",
+            "content": "```bash\n# GET with HTTP status code + pretty JSON\ncurl -sS -w \"\\nHTTP %{http_code}\\n\" http://localhost:8081/actuator/health | jq .\n\n# POST JSON body\ncurl -sS -X POST http://localhost:8081/api/v1/items \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"sample\",\"active\":true}' | jq .\n\n# GET protected endpoint with Bearer token\ncurl -i http://localhost:8081/api/v1/items \\\n  -H \"Authorization: Bearer $ID_TOKEN\"\n\n# Simulate browser CORS preflight OPTIONS request\ncurl -i -X OPTIONS http://localhost:8081/api/v1/items \\\n  -H \"Origin: http://localhost:5173\" \\\n  -H \"Access-Control-Request-Method: POST\" \\\n  -H \"Access-Control-Request-Headers: Authorization, Content-Type\"\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "shell-003-macos-zsh-essentials",
+            "title": "macOS zsh Terminal Essentials (Clipboard, Find, Grep)",
+            "language": "Shell",
+            "category": "Command",
+            "tags": [
+                "shell",
+                "macos",
+                "zsh",
+                "find",
+                "grep",
+                "clipboard"
+            ],
+            "description": "Everyday file searching, text lookup, and clipboard commands on macOS.",
+            "content": "```bash\n# Clipboard copy / paste\ncat notes.json | pbcopy\npbpaste > notes.json\n\n# Open current folder in Finder or VS Code\nopen .\ncode .\n\n# Find files by name (case-insensitive)\nfind . -iname \"*application*.yaml\"\n\n# Search text recursively (exclude node_modules & .git)\ngrep -rn \"server.port\" . --exclude-dir={node_modules,.git,target}\n\n# Reload zsh config after editing ~/.zshrc\nsource ~/.zshrc\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "shell-004-tls-dns-debug",
+            "title": "Debug DNS, TLS Handshakes & Reachability",
+            "language": "Shell",
+            "category": "Command",
+            "tags": [
+                "shell",
+                "dns",
+                "tls",
+                "curl",
+                "openssl",
+                "networking"
+            ],
+            "description": "Check DNS resolution, certificates, and SNI routing from the terminal.",
+            "content": "```bash\n# Check DNS resolution\ndig +short api.example.com\n\n# Inspect TLS handshake & certificate chain\nopenssl s_client -connect api.example.com:443 -servername api.example.com </dev/null 2>/dev/null | openssl x509 -noout -dates -subject\n\n# Force curl to resolve hostname to a specific IP\ncurl -vk --resolve api.example.com:443:34.149.57.110 [https://api.example.com/health](https://api.example.com/health)\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "git-001-undo-squash-log",
+            "title": "Undo Last Commit, Amend & Inspect Graph History",
+            "language": "Git",
+            "category": "Command",
+            "tags": [
+                "git",
+                "reset",
+                "amend",
+                "log",
+                "history"
+            ],
+            "description": "Keep commit history clean without losing working changes.",
+            "content": "```bash\n# Undo last commit, keep changes staged\ngit reset --soft HEAD~1\n\n# Undo last commit, keep changes unstaged in working tree\ngit reset HEAD~1\n\n# Stage everything and amend previous commit without opening editor\ngit add -A && git commit --amend --no-edit\n\n# Compact visual commit graph\ngit log --oneline --graph --decorate -n 15\n```",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "git-002-branch-stash-reflog",
+            "title": "Git Branches, Stash, Sync & Reflog Recovery",
+            "language": "Git",
+            "category": "Command",
+            "tags": [
+                "git",
+                "branch",
+                "stash",
+                "rebase",
+                "reflog"
+            ],
+            "description": "Switch contexts safely mid-task and recover accidentally reset commits.",
+            "content": "```bash\n# Create and switch to a feature branch\ngit switch -c feat/my-feature\n\n# Save uncommitted work with a label\ngit stash push -m \"wip: filters\"\ngit stash list\ngit stash pop\n\n# Fetch updates and remove deleted remote branches\ngit fetch --prune\ngit pull --rebase origin main\n\n# Recover lost commits after a bad reset\ngit reflog -n 15\n\n# Delete merged local branch\ngit branch -d feat/my-feature\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "git-003-privacy-noreply",
+            "title": "Git Privacy: Use GitHub Noreply Email",
+            "language": "Git",
+            "category": "Config",
+            "tags": [
+                "git",
+                "github",
+                "privacy",
+                "config"
+            ],
+            "description": "Avoid exposing personal email addresses or local paths in public repositories.",
+            "content": "```bash\ngit config --global user.name \"your-github-username\"\ngit config --global user.email \"ID+username@users.noreply.github.com\"\n\n# Verify active Git configuration and file sources\ngit config --list --show-origin\n\n# Check if any secret or personal path is tracked in Git\ngit grep -n \"Users/\"\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "docker-001-multistage-java25",
+            "title": "Minimal Multi-Stage Dockerfile for Spring Boot (Java 25)",
+            "language": "Docker",
+            "category": "Config",
+            "tags": [
+                "docker",
+                "dockerfile",
+                "java-25",
+                "spring-boot",
+                "multi-stage"
+            ],
+            "description": "Build with full JDK, run with lightweight JRE for smaller, faster container images.",
+            "content": "```dockerfile\n# Stage 1: Build executable JAR\nFROM eclipse-temurin:25-jdk AS build\nWORKDIR /app\nCOPY . .\nRUN ./mvnw clean package -DskipTests\n\n# Stage 2: Minimal runtime image\nFROM eclipse-temurin:25-jre\nWORKDIR /app\nCOPY --from=build /app/target/*.jar app.jar\nEXPOSE 8081\nENTRYPOINT [\"java\", \"-jar\", \"app.jar\"]\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "docker-002-cli-essentials",
+            "title": "Everyday Docker Build, Run, Logs & Exec Commands",
+            "language": "Docker",
+            "category": "Command",
+            "tags": [
+                "docker",
+                "containers",
+                "logs",
+                "exec",
+                "cleanup"
+            ],
+            "description": "Run local containers, inspect logs, shell inside, and reclaim disk space.",
+            "content": "```bash\n# Build image\ndocker build -t parts-api:local .\n\n# Run detached with port mapping and env var\ndocker run -d --name parts-api -p 8081:8081 -e DB_PASSWORD=local parts-api:local\n\n# Inspect running containers & logs\ndocker ps\ndocker logs -f --tail=100 parts-api\n\n# Open interactive shell inside container\ndocker exec -it parts-api /bin/sh\n\n# Stop & remove container\ndocker stop parts-api && docker rm parts-api\n\n# Inspect disk usage & prune unused artifacts\ndocker system df\ndocker container prune -f && docker image prune -f\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "aem-001-eds-block-decorate",
+            "title": "AEM EDS Block Decoration & Table Parsing Pattern",
+            "language": "AEM",
+            "category": "Code Snippet",
+            "tags": [
+                "aem",
+                "eds",
+                "blocks",
+                "javascript"
+            ],
+            "description": "Read key-value author config tables from an Edge Delivery Services block.",
+            "content": "```js\nexport default function decorate(block) {\n  const config = Object.fromEntries(\n    [...block.children].map((row) => [\n      row.children[0]?.textContent.trim().toLowerCase(),\n      row.children[1]?.textContent.trim(),\n    ])\n  );\n\n  block.dataset.configured = \"true\";\n  if (config.title) {\n    const heading = document.createElement(\"h2\");\n    heading.textContent = config.title;\n    block.replaceChildren(heading);\n  }\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "aem-002-eds-react-island",
+            "title": "AEM EDS Lazy-Mount a React Island Micro-Frontend",
+            "language": "AEM",
+            "category": "Code Snippet",
+            "tags": [
+                "aem",
+                "eds",
+                "react",
+                "islands",
+                "micro-frontend"
+            ],
+            "description": "Mount a compiled React bundle inside an EDS block cleanly without blocking LCP.",
+            "content": "```js\nexport default async function decorate(block) {\n  const mountNode = document.createElement(\"div\");\n  mountNode.className = \"react-island-root\";\n  block.replaceChildren(mountNode);\n\n  const { mount } = await import(\"/islands/app.js\");\n  mount(mountNode, {\n    apiBase: block.dataset.apiBase || \"\",\n    mode: block.dataset.mode || \"default\",\n  });\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        },
+        {
+            "id": "python-001-venv-utilities",
+            "title": "Python venv, JSON Validation & Local Static Server",
+            "language": "Python",
+            "category": "Command",
+            "tags": [
+                "python",
+                "venv",
+                "pip",
+                "json",
+                "http-server"
+            ],
+            "description": "Handy Python 3 standard-library utilities for testing builds and validating JSON files.",
+            "content": "```bash\n# Create & activate virtual environment\npython3 -m venv .venv\nsource .venv/bin/activate\n\n# Install & lock dependencies\npip install -r requirements.txt\npip freeze > requirements.txt\n\n# Validate a JSON file from the terminal\npython3 -m json.tool notes.json > /dev/null && echo \"Valid JSON\"\n\n# Serve a built dist/ folder locally on port 8000\npython3 -m http.server 8000 -d dist\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:35:00Z"
+        }
+    ]
 }

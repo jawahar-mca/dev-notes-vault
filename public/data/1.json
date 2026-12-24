@@ -1,0 +1,307 @@
+{
+    "version": 1,
+    "exportedAt": "2026-12-24T15:38:00Z",
+    "languages": [
+        {
+            "name": "Java",
+            "color": "#f97316"
+        },
+        {
+            "name": "Spring Boot",
+            "color": "#10b981"
+        },
+        {
+            "name": "React",
+            "color": "#06b6d4"
+        },
+        {
+            "name": "TypeScript",
+            "color": "#8b5cf6"
+        },
+        {
+            "name": "GCP",
+            "color": "#14b8a6"
+        },
+        {
+            "name": "AEM",
+            "color": "#ec4899"
+        },
+        {
+            "name": "SQL",
+            "color": "#eab308"
+        },
+        {
+            "name": "Shell",
+            "color": "#22c55e"
+        },
+        {
+            "name": "Python",
+            "color": "#f59e0b"
+        },
+        {
+            "name": "Git",
+            "color": "#f43f5e"
+        },
+        {
+            "name": "Docker",
+            "color": "#0ea5e9"
+        }
+    ],
+    "categories": [
+        "Command",
+        "Code Snippet",
+        "Quick Note",
+        "Tip / Suggestion",
+        "Troubleshooting / Gotcha",
+        "Config"
+    ],
+    "notes": [
+        {
+            "id": "java-b2-virtual-threads",
+            "title": "Java 25 Virtual Threads (Project Loom) Patterns",
+            "language": "Java",
+            "category": "Code Snippet",
+            "tags": [
+                "java",
+                "java-25",
+                "virtual-threads",
+                "concurrency",
+                "loom"
+            ],
+            "description": "Scale I/O-bound tasks (HTTP calls, DB queries) using lightweight virtual threads instead of large OS thread pools.",
+            "content": "### 1. Start a single virtual thread\n```java\nThread vt = Thread.ofVirtual()\n    .name(\"worker-1\")\n    .start(() -> fetchExternalData());\nvt.join();\n```\n\n### 2. Run many concurrent tasks with try-with-resources\n```java\ntry (var executor = Executors.newVirtualThreadPerTaskExecutor()) {\n  Future<String> userFuture = executor.submit(() -> loadUser(id));\n  Future<List<Order>> ordersFuture = executor.submit(() -> loadOrders(id));\n\n  return new ProfileDto(userFuture.get(), ordersFuture.get());\n}\n```\n\n### 3. Enable globally in Spring Boot\n```yaml\nspring:\n  threads:\n    virtual:\n      enabled: true\n```\n**When to use:** Ideal for blocking I/O (REST calls, JDBC). Not a speedup for heavy CPU loops.",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "java-b2-completable-future",
+            "title": "CompletableFuture Parallel Calls & Timeout Pattern",
+            "language": "Java",
+            "category": "Code Snippet",
+            "tags": [
+                "java",
+                "concurrency",
+                "completablefuture",
+                "async"
+            ],
+            "description": "Fan out independent API calls in parallel and combine results safely with timeouts.",
+            "content": "```java\nCompletableFuture<Price> priceF = CompletableFuture\n    .supplyAsync(() -> pricingClient.getPrice(sku), executor)\n    .orTimeout(2, TimeUnit.SECONDS)\n    .exceptionally(ex -> Price.unavailable());\n\nCompletableFuture<Stock> stockF = CompletableFuture\n    .supplyAsync(() -> inventoryClient.getStock(sku), executor)\n    .orTimeout(2, TimeUnit.SECONDS)\n    .exceptionally(ex -> Stock.unknown());\n\nCompletableFuture.allOf(priceF, stockF).join();\nreturn new PartSummary(sku, priceF.join(), stockF.join());\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "java-b2-pattern-matching",
+            "title": "Modern Java Pattern Matching for switch & instanceof",
+            "language": "Java",
+            "category": "Code Snippet",
+            "tags": [
+                "java",
+                "pattern-matching",
+                "sealed",
+                "records"
+            ],
+            "description": "Exhaustive type switching with sealed interfaces and record deconstruction.",
+            "content": "```java\npublic sealed interface ApiResult permits Ok, NotFound, Failed {}\npublic record Ok(String body) implements ApiResult {}\npublic record NotFound(String id) implements ApiResult {}\npublic record Failed(int status, String error) implements ApiResult {}\n\nString format(ApiResult result) {\n  return switch (result) {\n    case Ok(var body) -> \"200 OK: \" + body;\n    case NotFound(var id) -> \"404 Missing: \" + id;\n    case Failed(var status, var err) when status >= 500 -> \"Server error: \" + err;\n    case Failed(var status, var err) -> \"Client error \" + status + \": \" + err;\n  };\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "sb-b2-hikaricp-config",
+            "title": "HikariCP Connection Pool Tuning for PostgreSQL",
+            "language": "Spring Boot",
+            "category": "Config",
+            "tags": [
+                "spring-boot",
+                "hikaricp",
+                "postgres",
+                "pool",
+                "performance"
+            ],
+            "description": "Safe connection pool defaults for Cloud Run microservices sharing a Cloud SQL instance.",
+            "content": "```yaml\nspring:\n  datasource:\n    hikari:\n      pool-name: parts-api-pool\n      maximum-pool-size: 5\n      minimum-idle: 2\n      connection-timeout: 10000\n      idle-timeout: 300000\n      max-lifetime: 1200000\n      leak-detection-threshold: 15000\n```\n- Keep `maximum-pool-size` **small** on autoscaling Cloud Run services (e.g., 3–5 per instance) so total connections don't exhaust Cloud SQL.\n- `max-lifetime` should be slightly shorter than any network/DB idle timeout.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "sb-b2-jpa-entity-best-practices",
+            "title": "JPA Entity & Repository Best Practices",
+            "language": "Spring Boot",
+            "category": "Code Snippet",
+            "tags": [
+                "spring-boot",
+                "jpa",
+                "hibernate",
+                "entity",
+                "repository"
+            ],
+            "description": "Avoid lazy-loading surprises, N+1 queries, and accidental table overwrites.",
+            "content": "```java\n@Entity\n@Table(name = \"parts\")\npublic class Part {\n  @Id\n  @GeneratedValue(strategy = GenerationType.IDENTITY)\n  private Long id;\n\n  @Column(nullable = false, unique = true, length = 64)\n  private String sku;\n\n  @Column(nullable = false)\n  private Integer qty;\n\n  @Version\n  private Long version; // Optimistic locking against concurrent edits\n\n  protected Part() {}\n}\n```\n- Always set `spring.jpa.open-in-view: false`.\n- Use `ddl-auto: validate` with Flyway so Hibernate never mutates schemas.\n- Never expose `@Entity` directly from `@RestController`—map to `record` DTOs.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "sb-b2-api-gateway-routes",
+            "title": "Spring Cloud Gateway YAML Route Configuration",
+            "language": "Spring Boot",
+            "category": "Config",
+            "tags": [
+                "spring-boot",
+                "api-gateway",
+                "microservices",
+                "routing"
+            ],
+            "description": "Route /api/orders/** and /api/parts/** through a single gateway on port 8080.",
+            "content": "```yaml\nserver:\n  port: 8080\n\nspring:\n  application:\n    name: api-gateway\n  cloud:\n    gateway:\n      routes:\n        - id: parts-service\n          uri: http://localhost:8081\n          predicates:\n            - Path=/api/parts/**\n          filters:\n            - StripPrefix=1\n\n        - id: orders-service\n          uri: http://localhost:8082\n          predicates:\n            - Path=/api/orders/**\n          filters:\n            - StripPrefix=1\n```",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "sb-b2-pagination-sorting",
+            "title": "Spring Data Pagination & Sorting Endpoint",
+            "language": "Spring Boot",
+            "category": "Code Snippet",
+            "tags": [
+                "spring-boot",
+                "pagination",
+                "pageable",
+                "rest"
+            ],
+            "description": "Return paged results cleanly using Pageable and a lightweight PageResponse record.",
+            "content": "```java\npublic record PageResponse<T>(\n    List<T> items,\n    int page,\n    int size,\n    long totalElements,\n    int totalPages\n) {}\n\n@GetMapping\npublic PageResponse<PartDto> list(\n    @RequestParam(defaultValue = \"0\") int page,\n    @RequestParam(defaultValue = \"20\") int size,\n    @RequestParam(defaultValue = \"updatedAt\") String sortBy) {\n  Pageable pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(sortBy).descending());\n  Page<PartDto> result = service.findAll(pageable);\n  return new PageResponse<>(\n      result.getContent(),\n      result.getNumber(),\n      result.getSize(),\n      result.getTotalElements(),\n      result.getTotalPages()\n  );\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "sb-b2-problem-detail",
+            "title": "RFC 7807 ProblemDetail Error Responses in Spring Boot",
+            "language": "Spring Boot",
+            "category": "Code Snippet",
+            "tags": [
+                "spring-boot",
+                "error-handling",
+                "rfc7807",
+                "rest"
+            ],
+            "description": "Use Spring's built-in ProblemDetail class for standardized API error JSON.",
+            "content": "```java\n@RestControllerAdvice\npublic class ApiExceptionAdvice {\n\n  @ExceptionHandler(IllegalArgumentException.class)\n  ProblemDetail handleBadRequest(IllegalArgumentException ex) {\n    ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());\n    pd.setTitle(\"Invalid Request\");\n    pd.setProperty(\"timestamp\", Instant.now().toString());\n    return pd;\n  }\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "react-b2-custom-events-mfe",
+            "title": "React Micro-Frontend CustomEvent Communication",
+            "language": "React",
+            "category": "Code Snippet",
+            "tags": [
+                "react",
+                "micro-frontend",
+                "islands",
+                "events",
+                "typescript"
+            ],
+            "description": "Decouple multiple React islands (e.g., AEM EDS blocks) using typed window CustomEvents.",
+            "content": "```ts\nexport interface PartSelectedDetail {\n  sku: string;\n  qty: number;\n}\n\nexport const EVENT_PART_SELECTED = \"parts:selected\";\n\n// Dispatch from Island A\nexport function emitPartSelected(detail: PartSelectedDetail) {\n  window.dispatchEvent(new CustomEvent<PartSelectedDetail>(EVENT_PART_SELECTED, { detail }));\n}\n\n// Listen inside Island B\nexport function usePartSelected(handler: (detail: PartSelectedDetail) => void) {\n  useEffect(() => {\n    const listener = (e: Event) => handler((e as CustomEvent<PartSelectedDetail>).detail);\n    window.addEventListener(EVENT_PART_SELECTED, listener);\n    return () => window.removeEventListener(EVENT_PART_SELECTED, listener);\n  }, [handler]);\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "react-b2-rtl-jest-testing",
+            "title": "React Testing Library & Jest Component Test Pattern",
+            "language": "React",
+            "category": "Code Snippet",
+            "tags": [
+                "react",
+                "jest",
+                "testing-library",
+                "unit-test"
+            ],
+            "description": "Test user-visible behavior with accessible role queries and userEvent.",
+            "content": "```tsx\nimport { render, screen } from \"@testing-library/react\";\nimport userEvent from \"@testing-library/user-event\";\nimport { SearchBar } from \"./SearchBar\";\n\ntest(\"calls onSearch when user submits query\", async () => {\n  const user = userEvent.setup();\n  const onSearch = jest.fn();\n  render(<SearchBar onSearch={onSearch} />);\n\n  await user.type(screen.getByRole(\"searchbox\"), \"SKU-101\");\n  await user.click(screen.getByRole(\"button\", { name: /search/i }));\n\n  expect(onSearch).toHaveBeenCalledWith(\"SKU-101\");\n});\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "react-b2-error-boundary",
+            "title": "React Error Boundary Component (TypeScript)",
+            "language": "React",
+            "category": "Code Snippet",
+            "tags": [
+                "react",
+                "error-boundary",
+                "resilience",
+                "typescript"
+            ],
+            "description": "Catch render errors inside one micro-frontend island without crashing the whole page.",
+            "content": "```tsx\nimport React from \"react\";\n\ninterface Props { fallback: React.ReactNode; children: React.ReactNode; }\ninterface State { hasError: boolean; }\n\nexport class ErrorBoundary extends React.Component<Props, State> {\n  state: State = { hasError: false };\n\n  static getDerivedStateFromError(): State {\n    return { hasError: true };\n  }\n\n  componentDidCatch(error: Error, info: React.ErrorInfo) {\n    console.error(\"Island crashed:\", error, info.componentStack);\n  }\n\n  render() {\n    return this.state.hasError ? this.props.fallback : this.props.children;\n  }\n}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "gcp-b2-apigee-cors-policy",
+            "title": "Apigee XML CORS Policy & Preflight Checklist",
+            "language": "GCP",
+            "category": "Config",
+            "tags": [
+                "gcp",
+                "apigee",
+                "cors",
+                "xml",
+                "api-gateway"
+            ],
+            "description": "Standard Apigee CORS policy allowing Authorization and Content-Type headers from web clients.",
+            "content": "```xml\n<CORS name=\"AM-CORS\" continueOnError=\"false\" enabled=\"true\">\n  <DisplayName>AM-CORS</DisplayName>\n  <AllowOrigins>{request.header.origin}</AllowOrigins>\n  <AllowMethods>GET, POST, PUT, PATCH, DELETE, OPTIONS</AllowMethods>\n  <AllowHeaders>Authorization, Content-Type, X-Requested-With</AllowHeaders>\n  <ExposeHeaders>Location</ExposeHeaders>\n  <MaxAge>3600</MaxAge>\n  <AllowCredentials>true</AllowCredentials>\n  <GeneratePreflightResponse>true</GeneratePreflightResponse>\n  <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>\n</CORS>\n```\n**Gotcha:** Attach it in the ProxyEndpoint **PreFlow Request** before VerifyJWT so `OPTIONS` preflight requests succeed without a token.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "gcp-b2-firebase-jwt-verify",
+            "title": "Firebase Auth ID Token Claims Reference",
+            "language": "GCP",
+            "category": "Quick Note",
+            "tags": [
+                "gcp",
+                "firebase",
+                "jwt",
+                "auth",
+                "security"
+            ],
+            "description": "Standard issuer, audience, and claim fields verified by Spring Security or Apigee.",
+            "content": "- **Issuer (`iss`)**: `https://securetoken.google.com/<PROJECT_ID>`\n- **Audience (`aud`)**: `<PROJECT_ID>`\n- **Subject (`sub`)**: Firebase User UID (unique per user)\n- **Email**: `email` and `email_verified` boolean\n- **JWKS URI**: `https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com`\n\nIn Spring Boot YAML:\n```yaml\nspring:\n  security:\n    oauth2:\n      resourceserver:\n        jwt:\n                      issuer-uri: https://securetoken.google.com/${FIREBASE_PROJECT_ID}\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "docker-b2-compose-postgres",
+            "title": "Docker Compose for Local PostgreSQL 16 + Spring Boot",
+            "language": "Docker",
+            "category": "Config",
+            "tags": [
+                "docker",
+                "docker-compose",
+                "postgres",
+                "local-dev"
+            ],
+            "description": "Spin up a persistent local PostgreSQL 16 database with a healthcheck in one command.",
+            "content": "```yaml\nservices:\n  postgres:\n    image: postgres:16-alpine\n    container_name: local-pg\n    environment:\n      POSTGRES_DB: partsdb\n      POSTGRES_USER: postgres\n      POSTGRES_PASSWORD: localpass\n    ports:\n      - \"5432:5432\"\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U postgres -d partsdb\"]\n      interval: 5s\n      timeout: 5s\n      retries: 5\n\nvolumes:\n  pgdata:\n```\nRun with:\n```bash\ndocker compose up -d\ndocker compose down        # Keeps pgdata volume\ndocker compose down -v     # Wipes pgdata volume completely\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        },
+        {
+            "id": "aem-b2-eds-aemaacs-git",
+            "title": "AEM EDS vs AEMaaCS Git Workflow Notes",
+            "language": "AEM",
+            "category": "Quick Note",
+            "tags": [
+                "aem",
+                "eds",
+                "aemaacs",
+                "git",
+                "deployment"
+            ],
+            "description": "Key differences between Edge Delivery Services sync and AEMaaCS Cloud Manager pipelines.",
+            "content": "- **AEM EDS**: Code deploys automatically via the AEM Code Sync GitHub App on push to `main`. Preview URL: `https://main--<repo>--<owner>.aem.page/`. Live URL: `https://main--<repo>--<owner>.aem.live/`.\n- **AEMaaCS**: Code is built and deployed through Cloud Manager CI/CD pipelines (build, unit tests, code quality scan, stage, prod). Use feature branches and PRs before merging to the target branch.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:38:00Z"
+        }
+    ]
+}

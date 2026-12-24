@@ -1,0 +1,262 @@
+{
+    "version": 1,
+    "exportedAt": "2026-12-24T15:39:00Z",
+    "languages": [
+        {
+            "name": "Java",
+            "color": "#f97316"
+        },
+        {
+            "name": "Spring Boot",
+            "color": "#10b981"
+        },
+        {
+            "name": "React",
+            "color": "#06b6d4"
+        },
+        {
+            "name": "TypeScript",
+            "color": "#8b5cf6"
+        },
+        {
+            "name": "GCP",
+            "color": "#14b8a6"
+        },
+        {
+            "name": "AEM",
+            "color": "#ec4899"
+        },
+        {
+            "name": "SQL",
+            "color": "#eab308"
+        },
+        {
+            "name": "Shell",
+            "color": "#22c55e"
+        },
+        {
+            "name": "Python",
+            "color": "#f59e0b"
+        },
+        {
+            "name": "Git",
+            "color": "#f43f5e"
+        },
+        {
+            "name": "Docker",
+            "color": "#0ea5e9"
+        }
+    ],
+    "categories": [
+        "Command",
+        "Code Snippet",
+        "Quick Note",
+        "Tip / Suggestion",
+        "Troubleshooting / Gotcha",
+        "Config"
+    ],
+    "notes": [
+        {
+            "id": "sql-b3-explain-analyze",
+            "title": "PostgreSQL EXPLAIN ANALYZE Reading Guide",
+            "language": "SQL",
+            "category": "Quick Note",
+            "tags": [
+                "sql",
+                "postgres",
+                "performance",
+                "explain",
+                "indexes"
+            ],
+            "description": "Spot slow sequential scans, bad row estimates, and expensive sorts in PostgreSQL query plans.",
+            "content": "```sql\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT id, sku, qty\nFROM inventory_events\nWHERE sku = 'SKU-101'\nORDER BY updated_at DESC\nLIMIT 20;\n```\n- **Seq Scan** on a large table: Usually means a missing index on the `WHERE` column.\n- **Index Scan / Index Only Scan**: Fast targeted lookup (Index Only Scan is fastest because it avoids hitting the table heap).\n- **actual time vs rows**: Compare estimated `rows=` against actual `rows=`. Big mismatches mean stale stats—run `ANALYZE table_name;`.\n- **Buffers shared read vs hit**: High `hit` = served from RAM (fast). High `read` = fetched from disk (slower).",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "sql-b3-keyset-pagination",
+            "title": "Keyset (Cursor) Pagination vs OFFSET Pagination",
+            "language": "SQL",
+            "category": "Code Snippet",
+            "tags": [
+                "sql",
+                "postgres",
+                "pagination",
+                "performance"
+            ],
+            "description": "Avoid slow OFFSET 50000 scans on large tables by paging with the last seen timestamp/id.",
+            "content": "```sql\n-- Slow on deep pages (scans and discards 50,000 rows)\nSELECT * FROM inventory_events\nORDER BY updated_at DESC, id DESC\nLIMIT 20 OFFSET 50000;\n\n-- Fast keyset pagination (uses composite index directly)\nSELECT * FROM inventory_events\nWHERE (updated_at, id) < ('2026-12-24T12:00:00Z', 9042)\nORDER BY updated_at DESC, id DESC\nLIMIT 20;\n\n-- Supporting composite index\nCREATE INDEX IF NOT EXISTS idx_events_updated_id\n  ON inventory_events (updated_at DESC, id DESC);\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "sql-b3-partial-covering-index",
+            "title": "PostgreSQL Partial & Covering Indexes",
+            "language": "SQL",
+            "category": "Code Snippet",
+            "tags": [
+                "sql",
+                "postgres",
+                "indexes",
+                "performance"
+            ],
+            "description": "Shrink index size and enable Index Only Scans with WHERE and INCLUDE clauses.",
+            "content": "```sql\n-- Partial index: only indexes active/open rows\nCREATE INDEX IF NOT EXISTS idx_rma_open_sku\n  ON rma_requests (sku)\n  WHERE status IN ('REQUESTED', 'APPROVED');\n\n-- Covering index: avoids table lookup for selected columns\nCREATE INDEX IF NOT EXISTS idx_parts_sku_cover\n  ON parts (sku)\n  INCLUDE (name, qty, warehouse_code);\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "gcp-b3-gke-kubectl-basics",
+            "title": "GKE & kubectl Everyday Commands Cheat Sheet",
+            "language": "GCP",
+            "category": "Command",
+            "tags": [
+                "gcp",
+                "gke",
+                "kubernetes",
+                "kubectl",
+                "ace"
+            ],
+            "description": "Connect to a GKE cluster, inspect pods, tail logs, exec into containers, and port-forward.",
+            "content": "```bash\n# Fetch cluster credentials for kubectl\ngcloud container clusters get-credentials CLUSTER_NAME \\\n  --region=us-east1 \\\n  --project=YOUR_PROJECT_ID\n\n# Inspect workloads\nkubectl get nodes\nkubectl get pods -n default -o wide\nkubectl get svc,ingress -n default\n\n# Debug a crashing pod\nkubectl describe pod POD_NAME\nkubectl logs -f POD_NAME --tail=100\nkubectl logs POD_NAME --previous    # Logs from crashed container\n\n# Shell into a running pod\nkubectl exec -it POD_NAME -- /bin/sh\n\n# Forward a pod/service port to localhost\nkubectl port-forward svc/parts-api 8081:8081\n```",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "gcp-b3-k8s-deployment-svc",
+            "title": "Minimal Kubernetes Deployment + Service YAML",
+            "language": "GCP",
+            "category": "Config",
+            "tags": [
+                "kubernetes",
+                "gke",
+                "yaml",
+                "deployment",
+                "service"
+            ],
+            "description": "Production-style Deployment with resource limits, readiness/liveness probes, and ClusterIP Service.",
+            "content": "```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: parts-api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: parts-api\n  template:\n    metadata:\n      labels:\n        app: parts-api\n    spec:\n      containers:\n        - name: parts-api\n          image: us-east1-docker.pkg.dev/PROJECT/REPO/parts-api:latest\n          ports:\n            - containerPort: 8081\n          resources:\n            requests:\n              cpu: \"250m\"\n              memory: \"256Mi\"\n            limits:\n              cpu: \"500m\"\n              memory: \"512Mi\"\n          readinessProbe:\n            httpGet:\n              path: /actuator/health\n              port: 8081\n            initialDelaySeconds: 15\n          livenessProbe:\n            httpGet:\n              path: /actuator/health\n              port: 8081\n            initialDelaySeconds: 30\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: parts-api\nspec:\n  type: ClusterIP\n  selector:\n    app: parts-api\n  ports:\n    - port: 8081\n      targetPort: 8081\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "gcp-b3-apigee-quota-spike",
+            "title": "Apigee SpikeArrest (30/min) & Quota (120/min) Policies",
+            "language": "GCP",
+            "category": "Config",
+            "tags": [
+                "gcp",
+                "apigee",
+                "rate-limit",
+                "quota",
+                "spike-arrest",
+                "xml"
+            ],
+            "description": "Smooth out sudden traffic bursts with SpikeArrest and enforce per-user rate limits with Quota.",
+            "content": "```xml\n<!-- Spike Arrest: protects backend from sudden bursts -->\n<SpikeArrest name=\"SA-30pm\">\n  <DisplayName>SA-30pm</DisplayName>\n  <Rate>30pm</Rate>\n  <UseEffectiveCount>true</UseEffectiveCount>\n</SpikeArrest>\n\n<!-- Quota: caps total requests per user/app per minute -->\n<Quota name=\"Q-120pm-PerUser\" type=\"calendar\">\n  <DisplayName>Q-120pm-PerUser</DisplayName>\n  <Identifier ref=\"jwt.VerifyJWT.claim.sub\"/>\n  <Allow count=\"120\"/>\n  <Interval>1</Interval>\n  <TimeUnit>minute</TimeUnit>\n  <Distributed>true</Distributed>\n  <Synchronous>true</Synchronous>\n</Quota>\n```\n- **Order in PreFlow:** `AM-CORS` -> `SA-30pm` -> `VerifyJWT` -> `Q-120pm-PerUser`.",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "sb-b3-openapi-42crunch-checklist",
+            "title": "OpenAPI & 42Crunch Security Audit Checklist",
+            "language": "Spring Boot",
+            "category": "Tip / Suggestion",
+            "tags": [
+                "openapi",
+                "swagger",
+                "42crunch",
+                "security",
+                "api"
+            ],
+            "description": "Fix the most common low-score findings during OpenAPI security audits.",
+            "content": "- **Define explicit `securitySchemes` & `security`** (e.g., Bearer JWT) globally or per operation—never leave write endpoints unauthenticated.\n- **Constrain every string & integer**: add `maxLength`, `minLength`, `pattern`, `minimum`, `maximum`, and `enum`.\n- **Set `additionalProperties: false`** on request/response object schemas to block unexpected payload fields.\n- **Constrain arrays**: always define `maxItems` to prevent memory-exhaustion payloads.\n- **Document standard error responses**: `400`, `401`, `403`, `404`, `429`, `500` using a shared schema.\n- **Never put secrets, tokens, or PII** inside `example` values or URL query parameters.",
+            "pinned": true,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "sb-b3-openapi-yaml-secure",
+            "title": "Hardened OpenAPI 3.0 Schema Snippet (Bearer + Strict Types)",
+            "language": "Spring Boot",
+            "category": "Config",
+            "tags": [
+                "openapi",
+                "swagger",
+                "yaml",
+                "42crunch",
+                "security"
+            ],
+            "description": "Example OpenAPI schema with strict field bounds, additionalProperties: false, and JWT security.",
+            "content": "```yaml\nopenapi: 3.0.3\ninfo:\n  title: Parts Allocation API\n  version: 1.0.0\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\n  schemas:\n    CreatePartRequest:\n      type: object\n      additionalProperties: false\n      required: [sku, qty]\n      properties:\n        sku:\n          type: string\n          minLength: 3\n          maxLength: 32\n          pattern: '^[A-Z0-9-]+$'\n        qty:\n          type: integer\n          minimum: 1\n          maximum: 10000\nsecurity:\n  - bearerAuth: []\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "react-b3-gh-actions-pages",
+            "title": "GitHub Actions CI/CD: pnpm + Vite -> GitHub Pages",
+            "language": "React",
+            "category": "Config",
+            "tags": [
+                "github-actions",
+                "ci-cd",
+                "pnpm",
+                "vite",
+                "github-pages"
+            ],
+            "description": "Production workflow with invalid pnpm-workspace.yaml safeguard and Pages deployment.",
+            "content": "```yaml\nname: Deploy to GitHub Pages\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\npermissions:\n  contents: read\n  pages: write\n  id-token: write\nconcurrency:\n  group: pages\n  cancel-in-progress: true\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: pnpm/action-setup@v4\n        with:\n          version: 9\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n          cache: pnpm\n      - run: pnpm install --no-frozen-lockfile\n      - run: pnpm build\n      - uses: actions/upload-pages-artifact@v3\n        with:\n          path: dist\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v4\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "sb-b3-gh-actions-maven",
+            "title": "GitHub Actions CI: Java 25 + Maven Build & Test",
+            "language": "Spring Boot",
+            "category": "Config",
+            "tags": [
+                "github-actions",
+                "ci-cd",
+                "java-25",
+                "maven",
+                "testing"
+            ],
+            "description": "Compile and run unit tests for a Spring Boot Maven project on every pull request.",
+            "content": "```yaml\nname: Java CI\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: \"25\"\n          cache: maven\n      - run: ./mvnw -B clean verify\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "git-b3-conventional-commits",
+            "title": "Conventional Commits & Clean PR Workflow",
+            "language": "Git",
+            "category": "Quick Note",
+            "tags": [
+                "git",
+                "commits",
+                "pr",
+                "best-practices"
+            ],
+            "description": "Standard commit prefixes for readable Git history and automated changelogs.",
+            "content": "- `feat:` — New user-facing feature (e.g., `feat: add keyset pagination to parts list`)\n- `fix:` — Bug fix (e.g., `fix: move server.port out of spring block in yaml`)\n- `chore:` — Tooling, deps, CI config (e.g., `chore: remove empty pnpm-workspace.yaml`)\n- `docs:` — README or OpenAPI documentation updates\n- `refactor:` — Code restructuring with no behavior change\n- `test:` — Adding or fixing unit/integration tests\n- `perf:` — Performance improvement (e.g., `perf: add composite index on events table`)",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        },
+        {
+            "id": "shell-b3-base64-jwt-decode",
+            "title": "Decode a JWT Payload in Terminal (No External Tools)",
+            "language": "Shell",
+            "category": "Command",
+            "tags": [
+                "shell",
+                "jwt",
+                "jq",
+                "security",
+                "debugging"
+            ],
+            "description": "Quickly inspect iss, aud, sub, and exp claims from any Bearer JWT locally.",
+            "content": "```bash\n# Print decoded JWT payload pretty-printed with jq\necho \"$ID_TOKEN\" | cut -d '.' -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq .\n\n# Check expiration timestamp on macOS\nEXP=$(echo \"$ID_TOKEN\" | cut -d '.' -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq -r .exp)\ndate -r \"$EXP\"\n```",
+            "pinned": false,
+            "updatedAt": "2026-12-24T15:39:00Z"
+        }
+    ]
+}
